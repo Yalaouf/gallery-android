@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentUris
 import android.content.ContentValues
 import android.database.Cursor
+import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
@@ -21,6 +22,8 @@ class FakeMediaStore : ContentProvider() {
     var refuseEverything = false
     var failWrites = false
     val refusedPaths = HashSet<String>()
+    var onInsert: (() -> Unit)? = null
+    var failQueries = false
     private var nextId = 1L
 
     override fun onCreate() = true
@@ -31,6 +34,7 @@ class FakeMediaStore : ContentProvider() {
         if (v.getAsString(MediaStore.MediaColumns.RELATIVE_PATH) in refusedPaths) {
             throw IllegalArgumentException("Primary directory not allowed")
         }
+        onInsert?.invoke()
         val id = nextId++
         rows[id] = Row(v, File.createTempFile("media", ".bin"))
         return ContentUris.withAppendedId(uri, id)
@@ -51,6 +55,10 @@ class FakeMediaStore : ContentProvider() {
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         if (rows.remove(ContentUris.parseId(uri)) != null) 1 else 0
 
-    override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
+    override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? {
+        if (failQueries) throw IllegalStateException("Media store unavailable")
+        val id = uri.lastPathSegment?.toLongOrNull() ?: return null
+        return MatrixCursor(arrayOf(MediaStore.MediaColumns._ID)).apply { if (id in rows) addRow(arrayOf(id)) }
+    }
     override fun getType(uri: Uri): String? = null
 }

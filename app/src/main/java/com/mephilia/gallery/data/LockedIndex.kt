@@ -44,6 +44,9 @@ private const val FIELD_HEIGHT = "h"
 /** JSON field of [LockedEntry.durationMs]. */
 private const val FIELD_DURATION = "duration"
 
+/** JSON field of [LockedEntry.source]. */
+private const val FIELD_SOURCE = "source"
+
 /**
  * What the locked folder keeps about a hidden item: enough to show it and to put it back where it was.
  *
@@ -51,6 +54,8 @@ private const val FIELD_DURATION = "duration"
  * @param file name of its file in the locked folder.
  * @param name its original file name.
  * @param relativePath its original folder.
+ * @param source the URI of the original while the move into the locked folder isn't finished: set when the copy
+ * is made, cleared once the original is known to be deleted. Null for an item that is fully locked.
  */
 internal data class LockedEntry(
     val id: Long,
@@ -63,6 +68,7 @@ internal data class LockedEntry(
     val width: Int,
     val height: Int,
     val durationMs: Long,
+    val source: String? = null,
 )
 
 /**
@@ -144,6 +150,7 @@ internal class LockedIndex(private val dir: File) {
         put(FIELD_WIDTH, width)
         put(FIELD_HEIGHT, height)
         put(FIELD_DURATION, durationMs)
+        source?.let { put(FIELD_SOURCE, it) }
     }
 
     /** The entry this JSON object of the index describes. */
@@ -158,5 +165,6 @@ internal class LockedIndex(private val dir: File) {
         width = optInt(FIELD_WIDTH),
         height = optInt(FIELD_HEIGHT),
         durationMs = optLong(FIELD_DURATION),
+        source = if (has(FIELD_SOURCE)) getString(FIELD_SOURCE) else null,
     )
 }

@@ -6,10 +6,17 @@ import com.mephilia.gallery.R
 import com.mephilia.gallery.data.LockedStore
 import com.mephilia.gallery.data.MediaEvents
 import com.mephilia.gallery.data.MediaItem
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Moves items into the locked folder: copies them to private storage, then deletes the originals.
- * If the deletion is declined, the copies are removed again. Returns true on success.
+ * Returns true on success.
+ *
+ * Each copy then follows its original (see [LockedStore.settle]): it's removed again if the original is still in
+ * the gallery (deletion declined), and kept if the original is gone. If the move is interrupted (the screen
+ * closing, the app being stopped), the copies stay pending and are settled the next time the locked folder opens,
+ * so an item never stays both in the gallery and in the locked folder.
  */
 suspend fun moveToLocked(context: Context, access: MediaAccess, items: List<MediaItem>): Boolean {
     val store = LockedStore(context)
@@ -17,14 +24,13 @@ suspend fun moveToLocked(context: Context, access: MediaAccess, items: List<Medi
     try {
         for (item in items) copies += store.add(item)
     } catch (_: Exception) {
-        store.discard(copies.map { it.id })
+        store.settle(copies.map { it.id })
         Toast.makeText(context, context.getString(R.string.lock_failed), Toast.LENGTH_LONG).show()
         return false
     }
-    if (!access.delete(items.map { it.uri })) {
-        store.discard(copies.map { it.id })
-        return false
-    }
+    val deleted = access.delete(items.map { it.uri })
+    store.settle(copies.map { it.id })
+    if (!deleted) return false
     MediaEvents.removed(items.map { it.id })
     MediaEvents.changed()
     val count = items.size
@@ -32,8 +38,11 @@ suspend fun moveToLocked(context: Context, access: MediaAccess, items: List<Medi
     return true
 }
 
-/** Puts locked items back in the gallery, and says how many made it. */
-suspend fun restoreFromLocked(context: Context, items: List<MediaItem>) {
+/**
+ * Puts locked items back in the gallery, and says how many made it. Runs to the end even if the caller is
+ * cancelled, so the lists are updated and the message shown once the items are back.
+ */
+suspend fun restoreFromLocked(context: Context, items: List<MediaItem>) = withContext(NonCancellable) {
     val failed = LockedStore(context).restore(items)
     MediaEvents.removed(items.map { it.id })
     MediaEvents.changed()

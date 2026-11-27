@@ -1,9 +1,14 @@
 package com.mephilia.gallery.data
 
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.mephilia.gallery.media
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -145,6 +150,79 @@ class LockedStoreTest {
         // Only then is the locked copy removed
         assertFalse(File(item.uri.path!!).exists())
         assertTrue(store.load().isEmpty())
+    }
+
+    @Test
+    fun cancelledRestoreNeverLeavesAnItemInBothPlaces() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        val store = LockedStore(context)
+        val items = (1..3).map { store.add(source("p$it.jpg", byteArrayOf(it.toByte()))) }
+        lateinit var job: Job
+        mediaStore.onInsert = { job.cancel() }
+
+        job = launch(Dispatchers.Default) { store.restore(items) }
+        job.join()
+
+        assertTrue("the restore was cancelled", job.isCancelled)
+        assertEquals("every item is back in the gallery", 3, mediaStore.rows.size)
+        assertTrue("and none is still locked", store.load().isEmpty())
+    }
+
+    /** A photo in the (fake) gallery, with a MediaStore URI like the real ones. */
+    private fun galleryPhoto(mediaStore: FakeMediaStore, name: String, bytes: ByteArray): MediaItem {
+        val uri = checkNotNull(context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues()))
+        val id = ContentUris.parseId(uri)
+        mediaStore.rows.getValue(id).file.writeBytes(bytes)
+        return media(id = id, name = name, taken = 1_700_000_000_000, path = "DCIM/Camera/", uri = uri)
+    }
+
+    @Test
+    fun interruptedMoveIsUndoneWhenTheOriginalIsStillInTheGallery() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        val original = galleryPhoto(mediaStore, "a.jpg", byteArrayOf(1, 2, 3))
+        val copy = LockedStore(context).add(original)
+
+        val shown = LockedStore(context).load()
+
+        assertTrue("the copy isn't shown", shown.isEmpty())
+        assertFalse("and its file is gone", File(copy.uri.path!!).exists())
+        assertTrue("the original is untouched", mediaStore.rows.containsKey(original.id))
+    }
+
+    @Test
+    fun interruptedMoveIsKeptWhenTheOriginalIsGone() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        val original = galleryPhoto(mediaStore, "a.jpg", byteArrayOf(4, 5))
+        val copy = LockedStore(context).add(original)
+        mediaStore.rows.remove(original.id)
+
+        assertEquals(listOf(copy.id), LockedStore(context).load().map { it.id })
+        assertEquals("no longer pending", null, LockedIndex(lockedDir).read().single().source)
+    }
+
+    @Test
+    fun copyStaysPendingWhenTheOriginalCantBeChecked() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        val original = galleryPhoto(mediaStore, "a.jpg", byteArrayOf(6))
+        val copy = LockedStore(context).add(original)
+        mediaStore.failQueries = true
+
+        assertEquals(listOf(copy.id), LockedStore(context).load().map { it.id })
+        assertEquals(original.uri.toString(), LockedIndex(lockedDir).read().single().source)
+    }
+
+    @Test
+    fun settleFollowsEachOriginal() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        val store = LockedStore(context)
+        val deleted = store.add(galleryPhoto(mediaStore, "deleted.jpg", byteArrayOf(1)))
+        val declined = store.add(galleryPhoto(mediaStore, "declined.jpg", byteArrayOf(2)))
+        mediaStore.rows.remove(mediaStore.rows.keys.first())
+
+        store.settle(listOf(deleted.id, declined.id))
+
+        assertEquals("only the copy whose original is gone stays", listOf(deleted.id), store.load().map { it.id })
+        assertFalse(File(declined.uri.path!!).exists())
     }
 
     @Test

@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,6 +27,7 @@ import com.mephilia.gallery.ui.GalleryViewModel
 import com.mephilia.gallery.ui.components.SettingsSheet
 import com.mephilia.gallery.ui.components.ThemedSystemBars
 import com.mephilia.gallery.ui.theme.Dimens
+import com.mephilia.gallery.ui.theme.windowLayout
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -42,7 +45,8 @@ enum class HomeTab {
 }
 
 /**
- * The app's main screen: the photos, albums and collections tabs, with a floating navigation bar.
+ * The app's main screen: the photos, albums and collections tabs, with a floating navigation bar, or a navigation
+ * rail along the side on wide windows (landscape, unfolded foldables, tablets).
  *
  * Each tab keeps its state (scroll position, search…) while another one is shown. Tapping the tab that is already
  * selected scrolls it back to the top. The navigation bar hides while items are being selected, to make room
@@ -85,44 +89,51 @@ fun HomeScreen(
     if (showSettings) {
         SettingsSheet(onDismiss = { showSettings = false })
     }
+    val wide = windowLayout().wide
+    val select = { picked: HomeTab -> if (picked == tab) reselected.tryEmit(picked) else onTabChange(picked) }
     Box(Modifier.fillMaxSize()) {
-        tabStates.SaveableStateProvider(tab) {
-            when (tab) {
-                HomeTab.Photos -> PhotosTab(
-                    vm = vm,
-                    partialAccess = partialAccess,
-                    onRequestAccess = onRequestAccess,
-                    onOpen = onOpenMedia,
-                    onSelectingChange = { selecting = it },
-                    onOpenSettings = openSettings,
-                    onOpenOnThisDay = { onOpenInCollection(ON_THIS_DAY_ID, "", it) },
-                    scrollToTop = photosToTop,
-                )
-                HomeTab.Albums -> AlbumsTab(
-                    vm = vm,
-                    onOpen = onOpenAlbum,
-                    onOpenSettings = openSettings,
-                    onNewAlbum = onNewAlbum,
-                    scrollToTop = albumsToTop,
-                )
-                HomeTab.Collections -> CollectionsTab(
-                    vm = vm,
-                    onOpenSettings = openSettings,
-                    onOpenTrash = onOpenTrash,
-                    onOpenLocked = onOpenLocked,
-                    onOpenCollection = { id, name -> onOpenInCollection(id, name, null) },
-                )
+        Row(Modifier.fillMaxSize()) {
+            if (wide) HomeNavRail(selected = tab, onSelect = { select(it) })
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                tabStates.SaveableStateProvider(tab) {
+                    when (tab) {
+                        HomeTab.Photos -> PhotosTab(
+                            vm = vm,
+                            partialAccess = partialAccess,
+                            onRequestAccess = onRequestAccess,
+                            onOpen = onOpenMedia,
+                            onSelectingChange = { selecting = it },
+                            onOpenSettings = openSettings,
+                            onOpenOnThisDay = { onOpenInCollection(ON_THIS_DAY_ID, "", it) },
+                            scrollToTop = photosToTop,
+                        )
+                        HomeTab.Albums -> AlbumsTab(
+                            vm = vm,
+                            onOpen = onOpenAlbum,
+                            onOpenSettings = openSettings,
+                            onNewAlbum = onNewAlbum,
+                            scrollToTop = albumsToTop,
+                        )
+                        HomeTab.Collections -> CollectionsTab(
+                            vm = vm,
+                            onOpenSettings = openSettings,
+                            onOpenTrash = onOpenTrash,
+                            onOpenLocked = onOpenLocked,
+                            onOpenCollection = { id, name -> onOpenInCollection(id, name, null) },
+                        )
+                    }
+                }
             }
         }
         AnimatedVisibility(
-            visible = !selecting,
+            visible = !selecting && !wide,
             enter = fadeIn() + slideInVertically { it },
             exit = fadeOut() + slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             FloatingNavBar(
                 selected = tab,
-                onSelect = { if (it == tab) reselected.tryEmit(it) else onTabChange(it) },
+                onSelect = { select(it) },
                 modifier = Modifier
                     .navigationBarsPadding()
                     .padding(bottom = Dimens.floatingBarBottomMargin),

@@ -20,6 +20,8 @@ import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +49,7 @@ private const val NAV_BAR_BACKGROUND_ALPHA = 0.96f
 private val PILL_HORIZONTAL_PADDING = 18.dp
 
 /** The icon shown for each tab in the navigation bar. */
-private val HomeTab.icon: ImageVector
+internal val HomeTab.icon: ImageVector
     get() = when (this) {
         HomeTab.Photos -> Icons.Rounded.Collections
         HomeTab.Albums -> Icons.Rounded.Folder
@@ -55,7 +57,7 @@ private val HomeTab.icon: ImageVector
     }
 
 /** String resource of each tab's label. */
-private val HomeTab.label: Int
+internal val HomeTab.label: Int
     get() = when (this) {
         HomeTab.Photos -> R.string.tab_photos
         HomeTab.Albums -> R.string.tab_albums
@@ -79,6 +81,28 @@ internal fun FloatingNavBar(selected: HomeTab, onSelect: (HomeTab) -> Unit, modi
                 NavPill(tab.icon, stringResource(tab.label), selected == tab) { onSelect(tab) }
             }
         }
+    }
+}
+
+/**
+ * The navigation rail along the side of the home screen on wide windows (landscape, unfolded foldables, tablets),
+ * in place of the floating bar: each tab with its icon and label, the [selected] one highlighted. [onSelect] is
+ * called for every tap, including on the tab that is already selected.
+ */
+@Composable
+internal fun HomeNavRail(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        Spacer(Modifier.weight(1f))
+        HomeTab.entries.forEach { tab ->
+            NavigationRailItem(
+                selected = selected == tab,
+                onClick = { onSelect(tab) },
+                icon = { Icon(tab.icon, null) },
+                label = { Text(stringResource(tab.label)) },
+                modifier = Modifier.padding(vertical = Spacing.xs),
+            )
+        }
+        Spacer(Modifier.weight(1f))
     }
 }
 

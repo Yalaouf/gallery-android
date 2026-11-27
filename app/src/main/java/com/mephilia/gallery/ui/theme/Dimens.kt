@@ -69,4 +69,13 @@ object Dimens {
 
     /** Corner radius of a folder thumbnail in folder lists. */
     val listThumbnailCorner = 12.dp
+
+    /** Widest the viewer's row of actions gets, so its buttons stay together on wide windows. */
+    val viewerActionsMaxWidth = 560.dp
+
+    /** Width of the editors' tools panel, next to the preview on wide landscape windows. */
+    val editorPanelWidth = 380.dp
+
+    /** Widest the editors' tools get under the preview, on wide portrait windows. */
+    val editorToolsMaxWidth = 640.dp
 }

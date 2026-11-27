@@ -20,13 +20,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.mephilia.gallery.R
 import com.mephilia.gallery.data.MediaItem
+import kotlin.math.roundToInt
 
 /** Gap between the thumbnails of the grid. */
 private val GRID_GAP = 2.dp
+
+/** Width of the phone screen the column setting is meant for; wider windows get proportionally more columns. */
+private const val PHONE_WIDTH_DP = 411f
+
+/** Most columns, on the widest windows. */
+private const val MAX_COLUMNS = 20
 
 /**
  * The grid of photos and videos used by the photos tab, albums, trash and pickers, with a fast scroller.
@@ -34,7 +42,8 @@ private val GRID_GAP = 2.dp
  * With a [selection], items can be selected by tapping in selection mode or by long-pressing and dragging,
  * and with [groupByDate], tapping a day header selects the whole day.
  *
- * @param columns the number of columns.
+ * @param columns the number of columns on a phone; wider windows get more, keeping about the same thumbnail size
+ * (see [ScaledColumns]).
  * @param groupByDate groups the items under a header per day; the fast scroller then shows dates too.
  * @param contentPadding padding of the grid's content; its bottom also applies to the fast scroller.
  * @param onClick called when an item is tapped (outside a drag selection).
@@ -78,7 +87,7 @@ fun MediaGrid(
 
     Box(modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            columns = ScaledColumns(columns),
             state = state,
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
@@ -124,6 +133,30 @@ fun MediaGrid(
         )
     }
 }
+
+/**
+ * [columns] columns on a phone, and as many more as the width allows on wider windows (landscape, unfolded
+ * foldables, tablets), so thumbnails keep about the size they have on a phone.
+ */
+private class ScaledColumns(private val columns: Int) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val count = scaledColumnCount(columns, availableSize.toDp().value)
+        val cell = (availableSize - spacing * (count - 1)) / count
+        val extra = (availableSize - spacing * (count - 1)) % count
+        return List(count) { cell + if (it < extra) 1 else 0 }
+    }
+
+    override fun equals(other: Any?) = other is ScaledColumns && other.columns == columns
+
+    override fun hashCode() = columns
+}
+
+/**
+ * How many columns a grid [widthDp] wide gets for the column setting [columns]: the setting on a phone, and
+ * proportionally more on wider windows, up to [MAX_COLUMNS].
+ */
+internal fun scaledColumnCount(columns: Int, widthDp: Float): Int =
+    maxOf(columns, (widthDp * columns / PHONE_WIDTH_DP).roundToInt()).coerceAtMost(maxOf(columns, MAX_COLUMNS))
 
 /**
  * The date of the grid entry at [index], for the fast scroller's bubble. Headers use their day.

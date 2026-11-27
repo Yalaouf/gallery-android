@@ -7,11 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
@@ -29,11 +34,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mephilia.gallery.R
 import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.ui.components.SystemBars
+import com.mephilia.gallery.ui.theme.Dimens
 import com.mephilia.gallery.ui.theme.Spacing
+import com.mephilia.gallery.ui.theme.windowLayout
 
 /**
  * The layout shared by the photo, GIF and video editors, on a black background: a top bar (close, [title],
- * extra [actions] and the save button), the [preview] filling the middle, and the [tools] at the bottom.
+ * extra [actions] and the save button), the [preview] filling the middle, and the [tools] at the bottom. On wide
+ * landscape windows (landscape phones, unfolded foldables, tablets) the tools are in a panel next to the preview
+ * instead, scrolling if they don't fit; on wide portrait windows they keep a comfortable width under it.
  *
  * The save button reads "Save", "Save as copy"… depending on the save mode chosen in the settings,
  * separately for photos and videos ([isVideo]).
@@ -64,14 +73,34 @@ fun EditorScaffold(
                 Text(stringResource(saveMode.buttonLabel))
             }
         }
-        Box(
-            Modifier.weight(1f).fillMaxWidth().padding(Spacing.xl),
-            contentAlignment = Alignment.Center,
-        ) { preview() }
-        Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = Spacing.m),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            content = tools,
-        )
+        if (windowLayout().sideBySide) {
+            Row(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding()) {
+                Box(Modifier.weight(1f).fillMaxHeight().padding(Spacing.xl), contentAlignment = Alignment.Center) { preview() }
+                Column(
+                    Modifier
+                        .width(Dimens.editorPanelWidth)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = Spacing.m),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
+                    content = tools,
+                )
+            }
+        } else {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().padding(Spacing.xl),
+                contentAlignment = Alignment.Center,
+            ) { preview() }
+            Column(
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = Dimens.editorToolsMaxWidth)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                content = tools,
+            )
+        }
     }
 }

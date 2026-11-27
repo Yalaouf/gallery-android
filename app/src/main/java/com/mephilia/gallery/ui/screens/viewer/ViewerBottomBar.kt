@@ -3,6 +3,7 @@ package com.mephilia.gallery.ui.screens.viewer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.rounded.Delete
@@ -93,20 +95,28 @@ internal fun ViewerBottomBar(
     }
 }
 
-/** A full-width row of [ViewerAction]s over a dark gradient, reporting its height through [onHeightChange]. */
+/**
+ * A row of [ViewerAction]s over a full-width dark gradient, reporting its height through [onHeightChange]. On wide
+ * windows the actions stay together in the middle, at most [Dimens.viewerActionsMaxWidth] apart.
+ */
 @Composable
 private fun ActionRow(onHeightChange: (Dp) -> Unit, actions: @Composable RowScope.() -> Unit) {
     val density = LocalDensity.current
-    Row(
+    Box(
         Modifier
             .fillMaxWidth()
             .onSizeChanged { onHeightChange(with(density) { it.height.toDp() }) }
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = ACTIONS_SCRIM_ALPHA))))
             .navigationBarsPadding()
             .padding(top = Spacing.xl, bottom = Spacing.s),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        content = actions,
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.widthIn(max = Dimens.viewerActionsMaxWidth).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            content = actions,
+        )
+    }
 }
 
 /** An action of the bottom bar: an [icon] above its [label]. */

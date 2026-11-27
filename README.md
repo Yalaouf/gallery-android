@@ -46,6 +46,8 @@ An F-Droid release is planned.
 - Full-screen viewer with pinch and double-tap zoom, animated GIFs, a video player with its own controls, and swipe up or down to close
 - **Slideshow**, and detailed info: camera, lens, exposure, frame rate, location (with "Open in Maps")
 - Videos start muted in split screen, so the other app (e.g. YouTube) keeps playing
+- **Tablets, foldables and landscape**: a navigation rail on the side, more columns as the window widens, and the
+  editors' tools next to the photo or video
 
 **Organize**
 - Long-press and drag to select many items; the grid scrolls by itself at the edges. Select a whole day or everything

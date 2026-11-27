@@ -111,6 +111,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Serves the locked folder's files decrypted, to this app only. -->
+        <provider
+            android:name=".data.LockedProvider"
+            android:authorities="${applicationId}.locked"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

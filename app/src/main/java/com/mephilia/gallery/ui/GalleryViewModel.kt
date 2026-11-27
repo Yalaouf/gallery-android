@@ -3,13 +3,18 @@ package com.mephilia.gallery.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import coil3.SingletonImageLoader
 import com.mephilia.gallery.data.Album
 import com.mephilia.gallery.data.AlbumSort
 import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.data.FAVORITES_ID
 import com.mephilia.gallery.data.LOCKED_ID
 import com.mephilia.gallery.data.LatestLoader
+import com.mephilia.gallery.data.LOCKED_DIR
+import com.mephilia.gallery.data.LockedFolder
+import com.mephilia.gallery.data.LockedKeyNeedsAuthException
 import com.mephilia.gallery.data.LockedStore
+import com.mephilia.gallery.data.LockedVault
 import com.mephilia.gallery.data.MediaEvents
 import com.mephilia.gallery.data.MediaFilter
 import com.mephilia.gallery.data.MediaItem
@@ -22,6 +27,7 @@ import com.mephilia.gallery.data.Prefs
 import com.mephilia.gallery.data.VIDEOS_ID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +47,9 @@ import kotlin.random.Random
 
 /** Changes in the shared storage closer together than this are handled with a single reload. */
 private const val CHANGE_DEBOUNCE_MS = 150L
+
+/** Scheme of the plain files hidden before encryption. */
+private const val FILE_SCHEME = "file"
 
 /**
  * The gallery's state, shared by every screen: all photos and videos, the lists derived from them (sorted and
@@ -65,6 +74,12 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Whether the locked folder is unlocked. */
     val lockedUnlocked = MutableStateFlow(false)
+
+    /** How many locked files can't be opened anymore (their key was erased, or they're damaged). */
+    val lockedLost = MutableStateFlow(0)
+
+    /** Encrypts the files hidden before encryption, while the folder is unlocked. */
+    private var migration: Job? = null
 
     /** Set while the unlock prompt is shown: its PIN screen hides the app, which must not relock it. */
     @Volatile var authenticating = false
@@ -159,11 +174,14 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         apply = { trash.value = it },
     )
 
-    /** Loads the locked folder. If it was relocked during the load, the hidden items must not come back into memory. */
+    /**
+     * Loads the locked folder. If it was relocked during the load, the hidden items must not come back into memory.
+     * If its keys need the fingerprint or screen lock again, it's locked, so the unlock prompt shows.
+     */
     private val lockedLoader = LatestLoader(
         viewModelScope,
-        load = { lockedStore.load() },
-        apply = { if (lockedUnlocked.value) locked.value = it },
+        load = { runCatching { lockedStore.load() } },
+        apply = { result -> if (lockedUnlocked.value) applyLocked(result) },
     )
 
     /** Whether [start] was called. */
@@ -199,11 +217,47 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         reloadLocked()
     }
 
-    /** Locks the locked folder again and forgets its items. */
+    /**
+     * Locks the locked folder again and forgets its items, its keys, and the pictures decrypted from it that are
+     * still in the image cache.
+     */
     fun relock() {
         lockedUnlocked.value = false
         lockedLoader.cancel()
+        migration?.cancel()
         locked.value = emptyList()
+        lockedLost.value = 0
+        LockedVault.clear()
+        val app = getApplication<Application>()
+        SingletonImageLoader.get(app).memoryCache?.let { cache ->
+            cache.keys.filter { key -> "${app.packageName}.locked/" in key.key || "/files/$LOCKED_DIR/" in key.key }.forEach(cache::remove)
+        }
+    }
+
+    /** Deletes for good the locked files that can't be opened anymore. */
+    fun discardLostLocked() {
+        viewModelScope.launch {
+            lockedStore.discardLost()
+            reloadLocked()
+        }
+    }
+
+    /**
+     * Shows the locked folder's loaded [result], then encrypts the files hidden before encryption, if any. If the
+     * keys need the fingerprint or screen lock again, the folder is locked.
+     */
+    private fun applyLocked(result: Result<LockedFolder>) {
+        result.onSuccess { folder ->
+            locked.value = folder.items
+            lockedLost.value = folder.lost
+            if (migration?.isActive != true && folder.items.any { it.uri.scheme == FILE_SCHEME }) {
+                migration = viewModelScope.launch {
+                    if (LockedStore(getApplication()).migrate() > 0) reloadLocked()
+                }
+            }
+        }.onFailure { error ->
+            if (error is LockedKeyNeedsAuthException) relock()
+        }
     }
 
     /** Reloads the locked folder, if it's unlocked. */

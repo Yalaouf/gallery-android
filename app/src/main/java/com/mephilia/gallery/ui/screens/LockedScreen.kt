@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -31,7 +32,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +57,7 @@ import com.mephilia.gallery.data.MediaItem
 import com.mephilia.gallery.ui.GalleryViewModel
 import com.mephilia.gallery.ui.components.BarAction
 import com.mephilia.gallery.ui.components.ConfirmDeleteLockedDialog
+import com.mephilia.gallery.ui.components.ConfirmDialog
 import com.mephilia.gallery.ui.components.EmptyState
 import com.mephilia.gallery.ui.components.FloatingActionBar
 import com.mephilia.gallery.ui.components.MediaGrid
@@ -86,6 +91,8 @@ fun LockedScreen(vm: GalleryViewModel, onBack: () -> Unit, onOpen: (MediaItem) -
     val scope = rememberCoroutineScope()
     val available = remember { canAuthenticate(context) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val lost by vm.lockedLost.collectAsStateWithLifecycle()
+    var confirmDeleteLost by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!unlocked && available) authenticate(context, vm) }
 
     Scaffold(
@@ -111,20 +118,25 @@ fun LockedScreen(vm: GalleryViewModel, onBack: () -> Unit, onOpen: (MediaItem) -
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            when {
-                !unlocked -> LockedGate(available = available, onUnlock = { authenticate(context, vm) })
-                items.isEmpty() -> EmptyState(Icons.Rounded.Lock, stringResource(R.string.locked_empty))
-                else -> MediaGrid(
-                    items = items,
-                    columns = columns,
-                    groupByDate = true,
-                    state = rememberLazyGridState(),
-                    contentPadding = PaddingValues(
-                        bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Dimens.actionsBarClearance,
-                    ),
-                    onClick = { if (selection.active) selection.toggle(it) else onOpen(it) },
-                    selection = selection,
-                )
+            Column(Modifier.fillMaxSize()) {
+                if (unlocked && lost > 0) LostBanner(lost, onDelete = { confirmDeleteLost = true })
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    when {
+                        !unlocked -> LockedGate(available = available, onUnlock = { authenticate(context, vm) })
+                        items.isEmpty() -> EmptyState(Icons.Rounded.Lock, stringResource(R.string.locked_empty))
+                        else -> MediaGrid(
+                            items = items,
+                            columns = columns,
+                            groupByDate = true,
+                            state = rememberLazyGridState(),
+                            contentPadding = PaddingValues(
+                                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Dimens.actionsBarClearance,
+                            ),
+                            onClick = { if (selection.active) selection.toggle(it) else onOpen(it) },
+                            selection = selection,
+                        )
+                    }
+                }
             }
             AnimatedVisibility(
                 visible = selection.active,
@@ -149,6 +161,20 @@ fun LockedScreen(vm: GalleryViewModel, onBack: () -> Unit, onOpen: (MediaItem) -
         }
     }
 
+    if (confirmDeleteLost) {
+        ConfirmDialog(
+            icon = Icons.Rounded.DeleteForever,
+            title = stringResource(R.string.delete_lost_title),
+            text = stringResource(R.string.delete_lost_text),
+            confirmLabel = stringResource(R.string.action_delete_forever),
+            onDismiss = { confirmDeleteLost = false },
+            onConfirm = {
+                confirmDeleteLost = false
+                vm.discardLostLocked()
+            },
+        )
+    }
+
     if (confirmDelete) {
         val chosen = selection.items(items)
         ConfirmDeleteLockedDialog(chosen.size, onDismiss = { confirmDelete = false }) {
@@ -157,6 +183,22 @@ fun LockedScreen(vm: GalleryViewModel, onBack: () -> Unit, onOpen: (MediaItem) -
                 deleteLocked(context, chosen)
                 selection.clear()
             }
+        }
+    }
+}
+
+/** Says that [count] locked files can't be opened anymore, with a button to [onDelete] them. */
+@Composable
+private fun LostBanner(count: Int, onDelete: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s),
+    ) {
+        Column(Modifier.padding(start = Spacing.l, end = Spacing.s, top = Spacing.m, bottom = Spacing.xs)) {
+            Text(pluralStringResource(R.plurals.locked_lost, count, count), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.action_delete_lost)) }
         }
     }
 }

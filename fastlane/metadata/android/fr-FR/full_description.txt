@@ -15,7 +15,7 @@ Une galerie rapide et privée pour vos photos et vidéos, avec les outils de ret
 <li>Sélectionnez une journée entière, ou tout, en un geste.</li>
 <li>Ajoutez aux favoris, déplacez ou copiez vers un autre dossier ou un nouvel album (avec recherche de dossier), renommez, partagez, ou mettez à la corbeille, d'où ils peuvent être restaurés pendant 30 jours.</li>
 <li>Modifiez la date de prise de vue d'un élément ou d'une sélection, et retirez le lieu des photos originales.</li>
-<li><b>Dossier verrouillé</b> : masquez des photos et vidéos de la galerie et des autres applications, derrière votre empreinte ou votre verrouillage d'écran.</li>
+<li><b>Dossier verrouillé</b> : masquez des photos et vidéos de la galerie et des autres applications, chiffrées, derrière votre empreinte ou votre verrouillage d'écran.</li>
 <li>Définissez une photo comme fond d'écran ou photo de contact.</li>
 </ul>
 

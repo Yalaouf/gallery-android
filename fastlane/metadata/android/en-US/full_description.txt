@@ -15,7 +15,7 @@ A fast, private gallery for your photos and videos, with the editing tools you a
 <li>Select a whole day, or everything, in one tap.</li>
 <li>Favorite, move or copy items to another folder or to a new album (with folder search), rename, share, or send them to the trash, where they can be restored for 30 days.</li>
 <li>Edit the date taken of one item or a selection, and remove the location from the original photos.</li>
-<li><b>Locked folder</b>: hide photos and videos from the gallery and other apps, behind your fingerprint or screen lock.</li>
+<li><b>Locked folder</b>: hide photos and videos from the gallery and other apps, encrypted, behind your fingerprint or screen lock.</li>
 <li>Set a photo as wallpaper or contact picture.</li>
 </ul>
 

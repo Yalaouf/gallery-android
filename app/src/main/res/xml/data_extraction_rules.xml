@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Android 12+. The locked folder is never uploaded to a cloud backup; a direct transfer to a new phone
-    (cable or local Wi-Fi) keeps it, so it isn't lost when changing phones.
+    Android 12+. The locked folder never leaves the phone: it's encrypted with a key that stays in this phone's
+    secure hardware, so a copy couldn't be opened anywhere else. Items must be unhidden before changing phones.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="locked/" />
     </cloud-backup>
     <device-transfer>
-        <include domain="file" path="locked/" />
         <include domain="sharedpref" path="." />
     </device-transfer>
 </data-extraction-rules>

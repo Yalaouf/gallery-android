@@ -54,7 +54,7 @@ An F-Droid release is planned.
 - **Edit the date taken** of one item or a whole selection (shift them all, or set one date), written into the file
   so other apps agree
 - **Remove the location** from the original photo, not only from shared copies
-- **Locked folder**: hide photos and videos from the gallery and from other apps, behind your fingerprint or screen lock
+- **Locked folder**: hide photos and videos from the gallery and from other apps, encrypted, behind your fingerprint or screen lock
 - **Set as** wallpaper or contact picture
 - **Share** and **delete**; deleted items go to the **trash**, where they can be restored for 30 days or deleted for good
 - Instant refresh after deleting, replacing or moving
@@ -83,11 +83,12 @@ The app has **no internet permission**: nothing ever leaves your phone. There ar
 and the only libraries are AndroidX, Media3 and Coil.
 
 - **Remove location when sharing** (optional, in Settings): shared photos are sent as copies without their GPS data.
-- **Locked folder**: hidden items are moved to the app's private storage, where other apps can't see them.
-  They are **hidden, not encrypted**: the fingerprint or screen lock protects access through the app, but someone
-  with full access to the phone (a rooted phone, or a transfer to another phone) could read the files.
-  They are excluded from cloud backups (a direct transfer to a new phone keeps them), and they are
-  **deleted if you uninstall the app**: unhide them first.
+- **Locked folder**: hidden items are moved to the app's private storage, where other apps can't see them, and
+  **encrypted** (AES-256-GCM, with their name, date and original folder). Their keys are protected by a key pair
+  of the Android Keystore that only works after your fingerprint or screen lock: even with full access to the
+  phone, the files can't be read without it. That key never leaves the phone, so the locked folder isn't in cloud
+  backups or transfers to a new phone, and it's **deleted if you uninstall the app**: unhide items first.
+  If you **remove your screen lock**, Android erases the key and the locked items can't be opened anymore.
 - "Open in Maps" hands the coordinates to your maps app; Gallery itself never goes online.
 
 It needs access to your photos and videos. Optional permissions:

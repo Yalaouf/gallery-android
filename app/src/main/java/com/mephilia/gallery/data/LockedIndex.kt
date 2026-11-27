@@ -11,6 +11,9 @@ import java.nio.file.StandardCopyOption
 /** Name of the index file; its backup and temporary copy start with the same name. */
 private const val INDEX_NAME = "index.json"
 
+/** Extensions of the files of the encrypted format, which this index doesn't list. */
+private val ENCRYPTED_FORMAT_EXTENSIONS = setOf(ENCRYPTED_EXTENSION, PENDING_EXTENSION, PARTIAL_EXTENSION)
+
 /** MIME type of a recovered file whose extension isn't known. */
 private const val UNKNOWN_MIME = "application/octet-stream"
 
@@ -72,7 +75,8 @@ internal data class LockedEntry(
 )
 
 /**
- * The index of the locked folder in [dir]: a JSON file listing the hidden items, with a backup one change behind.
+ * The index of the locked folder in [dir]: a JSON file listing the plain files hidden before encryption, with a
+ * backup one change behind. Encrypted files hold their own details and aren't listed.
  *
  * Losing the index must never make a hidden photo unreachable: if it's damaged, the backup is used, and files
  * neither of them mentions are recovered with what the file itself tells (name, type, date).
@@ -95,7 +99,7 @@ internal class LockedIndex(private val dir: File) {
         val indexed = (parse(indexFile) ?: parse(backupFile).orEmpty()).filter { File(dir, it.file).exists() }
         val known = indexed.mapTo(HashSet()) { it.file }
         val orphans = dir.listFiles().orEmpty()
-            .filter { it.isFile && it.name !in known && !it.name.startsWith(INDEX_NAME) }
+            .filter { it.isFile && it.name !in known && !it.name.startsWith(INDEX_NAME) && it.extension !in ENCRYPTED_FORMAT_EXTENSIONS }
             .mapNotNull(::recover)
         return indexed + orphans
     }
@@ -116,6 +120,14 @@ internal class LockedIndex(private val dir: File) {
             out.fd.sync()
         }
         Files.move(tempFile.toPath(), indexFile.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    /**
+     * Deletes the index, its backup and its temporary copy, once no plain file is left: they hold the names and
+     * folders of the files they listed, in plain text.
+     */
+    fun delete() {
+        listOf(indexFile, backupFile, tempFile).forEach { it.delete() }
     }
 
     /** An entry for a locked [file] the index doesn't mention, from its name; null if it's not a locked file. */

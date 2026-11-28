@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import com.mephilia.gallery.media
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -225,7 +226,8 @@ class LockedStoreTest {
         lateinit var job: Job
         mediaStore.onInsert = { job.cancel() }
 
-        job = launch(Dispatchers.Default) { store.restore(items) }
+        job = launch(Dispatchers.Default, start = CoroutineStart.LAZY) { store.restore(items) }
+        job.start()
         job.join()
 
         assertTrue("the restore was cancelled", job.isCancelled)

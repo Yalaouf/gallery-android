@@ -369,4 +369,5 @@
     <string name="gif_channel">GIF creation</string>
     <string name="gif_saved_title">GIF saved</string>
     <string name="gif_timed_out">Android stopped it after too long in the background. Try again with the app open.</string>
+    <string name="set_as_wallpaper">Wallpaper</string>
 </resources>

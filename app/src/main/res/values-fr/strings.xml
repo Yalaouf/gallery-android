@@ -392,4 +392,5 @@
     <string name="gif_channel">Création de GIF</string>
     <string name="gif_saved_title">GIF enregistré</string>
     <string name="gif_timed_out">Android l\'a arrêtée après trop de temps en arrière-plan. Réessayez avec l\'application ouverte.</string>
+    <string name="set_as_wallpaper">Fond d\'écran</string>
 </resources>

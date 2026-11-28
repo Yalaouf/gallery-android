@@ -24,9 +24,10 @@ private const val PERCENT = 100
  * outside or pressing back, only with the cancel button when [onCancel] is given.
  *
  * @param progress from 0 to 1, or null when unknown (an indeterminate bar is shown).
+ * @param onBackground if given, a button lets the task continue in the background and closes the dialog.
  */
 @Composable
-fun ProgressDialog(title: String, progress: Float?, onCancel: (() -> Unit)? = null) {
+fun ProgressDialog(title: String, progress: Float?, onCancel: (() -> Unit)? = null, onBackground: (() -> Unit)? = null) {
     AlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
@@ -42,21 +43,10 @@ fun ProgressDialog(title: String, progress: Float?, onCancel: (() -> Unit)? = nu
                 }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            if (onBackground != null) TextButton(onClick = onBackground) { Text(stringResource(R.string.action_continue_in_background)) }
+        },
         dismissButton = onCancel?.let { { TextButton(onClick = it) { Text(stringResource(R.string.action_cancel)) } } },
     )
 }
 
-/** A dialog telling that a task failed, with the error [message]. */
-@Composable
-fun FailureDialog(title: String, message: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
-    )
-}
-
-/** A readable message for an error, falling back to its type when it has no message. */
-fun Throwable.readableMessage(): String = message ?: javaClass.simpleName

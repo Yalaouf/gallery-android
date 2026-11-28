@@ -30,6 +30,7 @@ import com.mephilia.gallery.ui.components.MediaAccess
 import com.mephilia.gallery.ui.components.MoveFlow
 import com.mephilia.gallery.ui.components.RemoveLocationDialog
 import com.mephilia.gallery.ui.components.deleteLocked
+import com.mephilia.gallery.ui.components.failureText
 import com.mephilia.gallery.ui.components.isValidFolderName
 import com.mephilia.gallery.ui.components.moveToLocked
 import kotlinx.coroutines.CoroutineScope
@@ -102,7 +103,7 @@ private fun RenameDialog(item: MediaItem, access: MediaAccess, onDismiss: () -> 
             onDismiss()
         } catch (_: AccessDeniedException) {
         } catch (e: Exception) {
-            Toast.makeText(context, e.message ?: context.getString(R.string.error_rename), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, failureText(context, R.string.error_rename, e), Toast.LENGTH_LONG).show()
         }
     }
 

@@ -376,4 +376,20 @@
     <string name="action_delete_lost">Les supprimer</string>
     <string name="delete_lost_title">Supprimer les éléments illisibles ?</string>
     <string name="delete_lost_text">Ils sont supprimés définitivement. Plus rien ne peut les ouvrir, sur ce téléphone ou un autre.</string>
+    <string name="failure_sentence">%1$s. %2$s</string>
+    <string name="failure_no_space">L\'espace de stockage est plein. Libérez de la place et réessayez.</string>
+    <string name="failure_not_allowed">Android ne l\'a pas autorisé. Réessayez, et acceptez si Android le demande.</string>
+    <string name="failure_file_missing">Un fichier nécessaire a disparu. Réessayez.</string>
+    <string name="failure_unknown">Quelque chose s\'est mal passé. Réessayez.</string>
+    <string name="action_copy_details">Copier les détails de l\'erreur</string>
+    <string name="failure_details_label">Détails de l\'erreur</string>
+    <string name="failure_details_copied">Détails de l\'erreur copiés</string>
+    <string name="failed_trash">Impossible de mettre à la corbeille</string>
+    <string name="failed_restore">Impossible de restaurer</string>
+    <string name="failed_delete">Impossible de supprimer</string>
+    <string name="failed_favorite">Impossible de modifier les favoris</string>
+    <string name="action_continue_in_background">Continuer en arrière-plan</string>
+    <string name="gif_channel">Création de GIF</string>
+    <string name="gif_saved_title">GIF enregistré</string>
+    <string name="gif_timed_out">Android l\'a arrêtée après trop de temps en arrière-plan. Réessayez avec l\'application ouverte.</string>
 </resources>

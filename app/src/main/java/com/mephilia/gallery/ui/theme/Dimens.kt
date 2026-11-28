@@ -78,4 +78,13 @@ object Dimens {
 
     /** Widest the editors' tools get under the preview, on wide portrait windows. */
     val editorToolsMaxWidth = 640.dp
+
+    /** Height of the "On this day" card at the top of the collections. */
+    val onThisDayBannerHeight = 176.dp
+
+    /** Size of a collection's thumbnail in the collections list. */
+    val collectionThumbnail = 56.dp
+
+    /** Widest the collections list gets, centered on wide windows. */
+    val collectionsMaxWidth = 720.dp
 }

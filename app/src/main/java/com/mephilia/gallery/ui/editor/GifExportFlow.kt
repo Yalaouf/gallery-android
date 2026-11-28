@@ -1,6 +1,12 @@
 package com.mephilia.gallery.ui.editor
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,11 +28,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,15 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mephilia.gallery.R
-import com.mephilia.gallery.data.MediaEvents
 import com.mephilia.gallery.data.MediaItem
-import com.mephilia.gallery.data.MediaWriter
+import com.mephilia.gallery.ui.components.FailureDialog
 import com.mephilia.gallery.ui.components.formatDuration
 import com.mephilia.gallery.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 /** The longest sides offered for a GIF, in pixels. */
 private val GIF_SIZES = listOf(320, 480, 720, 1080)
@@ -62,22 +67,14 @@ private const val HEAVY_GIF_SIZE = 720
 /** Gap between the summary and the heavy GIF warning. */
 private val WARNING_GAP = 6.dp
 
-/** The steps of the GIF export dialog. */
-private sealed interface GifPhase {
-    /** Choosing the size, frame rate and looping. */
-    data object Options : GifPhase
-
-    /** Creating the GIF, [progress] from 0 to 1. */
-    data class Working(val progress: Float) : GifPhase
-
-    /** The export failed, with the error [message]. */
-    data class Failed(val message: String) : GifPhase
-}
-
 /**
  * Exports the part of a video between [startMs] and [endMs] as a GIF, with the video's [edits]: the user picks
  * the size, smoothness (frame rate) and looping, then follows the progress. The GIF is always saved as a new
  * image next to the video, and a message gives its name.
+ *
+ * The export runs on its own ([GifJobs]): "Continue in background" closes the dialog and lets [GifExportService]
+ * follow it in a notification, without starting over. On Android 13 and later, the notification permission is
+ * asked the first time. Closing the dialog any other way cancels the export.
  */
 @Composable
 fun GifExportFlow(
@@ -89,39 +86,28 @@ fun GifExportFlow(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var phase by remember { mutableStateOf<GifPhase>(GifPhase.Options) }
     var sizeIndex by rememberSaveable { mutableIntStateOf(DEFAULT_CHOICE_INDEX) }
     var fpsIndex by rememberSaveable { mutableIntStateOf(DEFAULT_CHOICE_INDEX) }
     var loop by rememberSaveable { mutableStateOf(true) }
-    var job by remember { mutableStateOf<Job?>(null) }
+    var job by remember { mutableStateOf<GifJob?>(null) }
 
-    fun start() {
-        job = scope.launch {
-            val writer = MediaWriter(context)
-            val temp = writer.tempFile(GIF_EXTENSION)
-            try {
-                phase = GifPhase.Working(0f)
-                exportGif(context, item.uri, info, startMs, endMs, edits, GIF_SIZES[sizeIndex], GIF_FPS[fpsIndex], loop, temp) {
-                    phase = GifPhase.Working(it)
-                }
-                val name = MediaWriter.copyName(item.name, GIF_EXTENSION)
-                writer.insertCopy(item, temp, name, GIF_MIME)
-                MediaEvents.changed()
-                Toast.makeText(context, context.getString(R.string.gif_saved, name), Toast.LENGTH_LONG).show()
-                onDismiss()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                phase = GifPhase.Failed(e.readableMessage())
-            } finally {
-                temp.delete()
-            }
-        }
+    fun continueInBackground(gif: GifJob) {
+        GifExportService.follow(context, gif)
+        onDismiss()
     }
 
-    when (val current = phase) {
-        GifPhase.Options -> AlertDialog(
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        job?.let(::continueInBackground)
+    }
+
+    DisposableEffect(job) {
+        val gif = job
+        onDispose { if (gif != null && !gif.inBackground) gif.cancel() }
+    }
+
+    val running = job
+    if (running == null) {
+        AlertDialog(
             onDismissRequest = onDismiss,
             icon = { Icon(Icons.Rounded.GifBox, null) },
             title = { Text(stringResource(R.string.gif_title)) },
@@ -136,16 +122,50 @@ fun GifExportFlow(
                     onLoopChange = { loop = it },
                 )
             },
-            confirmButton = { TextButton(onClick = ::start) { Text(stringResource(R.string.gif_export)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    job = GifJobs.start(context, item, info, startMs, endMs, edits, GIF_SIZES[sizeIndex], GIF_FPS[fpsIndex], loop)
+                }) { Text(stringResource(R.string.gif_export)) }
+            },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
         )
-        is GifPhase.Working -> ProgressDialog(stringResource(R.string.gif_creating), current.progress) {
-            job?.cancel()
+        return
+    }
+
+    val state by running.state.collectAsStateWithLifecycle()
+    when (val current = state) {
+        is GifJobState.Working -> ProgressDialog(
+            title = stringResource(R.string.gif_creating),
+            progress = current.progress,
+            onCancel = {
+                running.cancel()
+                onDismiss()
+            },
+            onBackground = {
+                if (needsNotificationPermission(context)) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else continueInBackground(running)
+            },
+        )
+        is GifJobState.Done -> LaunchedEffect(current) {
+            GifJobs.forget(running.id)
+            Toast.makeText(context, context.getString(R.string.gif_saved, current.name), Toast.LENGTH_LONG).show()
             onDismiss()
         }
-        is GifPhase.Failed -> FailureDialog(stringResource(R.string.gif_failed), current.message, onDismiss)
+        is GifJobState.Failed -> FailureDialog(stringResource(R.string.gif_failed), current.error) {
+            GifJobs.forget(running.id)
+            onDismiss()
+        }
+        GifJobState.Cancelled -> LaunchedEffect(current) {
+            GifJobs.forget(running.id)
+            onDismiss()
+        }
     }
 }
+
+/** Whether the notification permission must be asked first: Android 13 and later, if it isn't granted yet. */
+private fun needsNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
 /**
  * The GIF options: size, smoothness and looping, then a summary (size, duration, frame count)

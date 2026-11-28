@@ -10,14 +10,16 @@ import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.mephilia.gallery.R
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 
 /** The user declined Android's permission request. */
 class AccessDeniedException : CancellationException("Access denied")
@@ -57,30 +59,41 @@ class MediaAccess internal constructor(private val context: Context) {
         block()
     }
 
-    /** Moves items to the trash. Returns false if the user declines. */
-    suspend fun trash(uris: List<Uri>): Boolean {
-        if (canManageMedia && direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_TRASHED, 1) } }) return true
-        return ask(MediaStore.createTrashRequest(context.contentResolver, uris, true))
+    /** Moves items to the trash. Returns false if the user declines, or if it fails (see [reported]). */
+    suspend fun trash(uris: List<Uri>): Boolean = reported(R.string.failed_trash) {
+        if (canManageMedia && direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_TRASHED, 1) } }) return@reported true
+        ask(MediaStore.createTrashRequest(context.contentResolver, uris, true))
     }
 
-    /** Takes items out of the trash. Returns false if the user declines. */
-    suspend fun restore(uris: List<Uri>): Boolean {
-        if (direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_TRASHED, 0) } }) return true
-        return ask(MediaStore.createTrashRequest(context.contentResolver, uris, false))
+    /** Takes items out of the trash. Returns false if the user declines, or if it fails (see [reported]). */
+    suspend fun restore(uris: List<Uri>): Boolean = reported(R.string.failed_restore) {
+        if (direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_TRASHED, 0) } }) return@reported true
+        ask(MediaStore.createTrashRequest(context.contentResolver, uris, false))
     }
 
-    /** Adds to or removes from favorites (a MediaStore flag shared with other apps). Returns false if declined. */
-    suspend fun setFavorite(uris: List<Uri>, favorite: Boolean): Boolean {
+    /**
+     * Adds to or removes from favorites (a MediaStore flag shared with other apps). Returns false if declined, or if
+     * it fails (see [reported]).
+     */
+    suspend fun setFavorite(uris: List<Uri>, favorite: Boolean): Boolean = reported(R.string.failed_favorite) {
         val value = if (favorite) 1 else 0
-        if (direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_FAVORITE, value) } }) return true
-        return ask(MediaStore.createFavoriteRequest(context.contentResolver, uris, favorite))
+        if (direct { uris.forEach { update(it, MediaStore.MediaColumns.IS_FAVORITE, value) } }) return@reported true
+        ask(MediaStore.createFavoriteRequest(context.contentResolver, uris, favorite))
     }
 
-    /** Deletes permanently. Returns false if the user declines. */
-    suspend fun delete(uris: List<Uri>): Boolean {
-        if (canManageMedia && direct { uris.forEach { context.contentResolver.delete(it, null, null) } }) return true
-        return ask(MediaStore.createDeleteRequest(context.contentResolver, uris))
+    /** Deletes permanently. Returns false if the user declines, or if it fails (see [reported]). */
+    suspend fun delete(uris: List<Uri>): Boolean = reported(R.string.failed_delete) {
+        if (canManageMedia && direct { uris.forEach { context.contentResolver.delete(it, null, null) } }) return@reported true
+        ask(MediaStore.createDeleteRequest(context.contentResolver, uris))
     }
+
+    /**
+     * Runs [block], and if it fails instead of crashing: says so in plain words ([what], then why) and refreshes the
+     * lists, since some of the files may have changed (some deleted before the failure, others already gone). The
+     * next try then starts from what's really there.
+     */
+    private suspend fun reported(@StringRes what: Int, block: suspend () -> Boolean): Boolean =
+        reportingFailures(context, what, block) ?: false
 
     /** Runs [block] on the IO dispatcher; returns false if it lacked the permission. */
     private suspend fun direct(block: () -> Unit): Boolean = withContext(Dispatchers.IO) {

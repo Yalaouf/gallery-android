@@ -14,6 +14,11 @@
     <uses-permission android:name="android.permission.MANAGE_MEDIA" />
     <!-- Unlocking the locked folder with a fingerprint or face (granted automatically) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Creating a GIF in the background: a notification with its progress, kept alive by a foreground service. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- No network access at all, even if a dependency declares it -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
@@ -110,6 +115,12 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
+
+        <!-- Keeps creating GIFs while the app is in the background (media processing on Android 15+, data sync on 14). -->
+        <service
+            android:name=".ui.editor.GifExportService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing|dataSync" />
 
         <!-- Serves the locked folder's files decrypted, to this app only. -->
         <provider

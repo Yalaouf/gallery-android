@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
@@ -52,8 +51,6 @@ import com.mephilia.gallery.ui.theme.Spacing
 /** Covers are square. */
 private const val COVER_ASPECT_RATIO = 1f
 
-/** Opacity of the trash cover, faded so the trash icon on top of it stands out. */
-private const val TRASH_COVER_ALPHA = 0.35f
 
 /** Size of the small icon badge in the corner of a collection cover. */
 private val BADGE_ICON_SIZE = 20.dp
@@ -173,36 +170,4 @@ private fun CoverBadge(icon: ImageVector, description: String?, modifier: Modifi
             .padding(BADGE_PADDING)
             .size(BADGE_ICON_SIZE),
     )
-}
-
-/** The trash, with a faded cover under a trash icon, and how many items it holds. */
-@Composable
-internal fun TrashCard(trash: List<MediaItem>, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    CoverCard(stringResource(R.string.trash_title), "${trash.size}", modifier, onClick) {
-        trash.firstOrNull()?.let { CoverImage(it, Modifier.alpha(TRASH_COVER_ALPHA)) }
-        Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(Dimens.largeIcon))
-    }
-}
-
-/**
- * A collection that isn't a folder (favorites, on this day, locked folder…). With a [cover], its [icon] is shown
- * as a small badge in the corner; without one, the icon alone fills the card.
- */
-@Composable
-internal fun CollectionCard(
-    icon: ImageVector,
-    title: String,
-    subtitle: String?,
-    cover: MediaItem?,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    CoverCard(title, subtitle.orEmpty(), modifier, onClick) {
-        if (cover != null) {
-            CoverImage(cover)
-            CoverBadge(icon, null, Modifier.align(Alignment.TopEnd).padding(BADGE_MARGIN))
-        } else {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(Dimens.largeIcon))
-        }
-    }
 }

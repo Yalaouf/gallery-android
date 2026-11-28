@@ -42,6 +42,7 @@ An F-Droid release is planned.
   albums to the top, and hide noisy folders (WhatsApp, screenshots…) from Photos
 - **Collections**: **On this day** (photos taken on today's date in previous years, also shown at the top of Photos),
   **Favorites**, all **Photos**, all **Videos**, the **trash** and the **locked folder**
+- **Swipe** left and right to move between Photos, Albums and Collections
 - **Fast scroller**: drag the scrollbar to jump to any month
 - Full-screen viewer with pinch and double-tap zoom, animated GIFs, a video player with its own controls, and swipe up or down to close
 - **Slideshow**, and detailed info: camera, lens, exposure, frame rate, location (with "Open in Maps")
@@ -66,7 +67,8 @@ An F-Droid release is planned.
   adjust light, contrast, color and warmth, **draw**, and **pixelate** faces, plates or text to hide them
 - **GIFs**: the same tools, plus speed (0.25× to 4×) and looping
 - **Videos**: trim with a live preview, crop, rotate, mirror, change speed (0.25× to 4×), remove the sound, save a frame as a photo
-- **Video to GIF**: export up to 15 seconds as an animated GIF, at the video's speed, 10 to 50 fps, up to 1080 px
+- **Video to GIF**: export up to 15 seconds as an animated GIF, at the video's speed, 10 to 50 fps, up to 1080 px.
+  It can continue in the background, with its progress in a notification that opens the GIF when it's done
 - Save as a copy or replace the original: ask each time or set a default, separately for photos and videos
 - Keeps photo EXIF data (date, camera, and optionally the GPS location)
 - Opens images and videos from other apps: "Edit with", "Open with", and "Edit with Gallery" in the share menu

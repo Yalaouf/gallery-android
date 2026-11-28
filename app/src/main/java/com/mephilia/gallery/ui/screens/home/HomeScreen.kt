@@ -11,13 +11,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.mephilia.gallery.data.Album
@@ -31,6 +36,7 @@ import com.mephilia.gallery.ui.theme.windowLayout
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** The three tabs of the home screen, in the order of the navigation bar. */
 enum class HomeTab {
@@ -48,8 +54,9 @@ enum class HomeTab {
  * The app's main screen: the photos, albums and collections tabs, with a floating navigation bar, or a navigation
  * rail along the side on wide windows (landscape, unfolded foldables, tablets).
  *
- * Each tab keeps its state (scroll position, search…) while another one is shown. Tapping the tab that is already
- * selected scrolls it back to the top. The navigation bar hides while items are being selected, to make room
+ * Swiping left and right moves between the tabs, and the navigation bar follows; swiping is off while items are
+ * being selected, so it never gets in the way of drag-to-select. Each tab keeps its state (scroll position,
+ * search…) while another one is shown. Tapping the tab that is already selected scrolls it back to the top. The navigation bar hides while items are being selected, to make room
  * for the selection actions.
  *
  * @param tab the tab shown.
@@ -90,13 +97,29 @@ fun HomeScreen(
         SettingsSheet(onDismiss = { showSettings = false })
     }
     val wide = windowLayout().wide
-    val select = { picked: HomeTab -> if (picked == tab) reselected.tryEmit(picked) else onTabChange(picked) }
+    val scope = rememberCoroutineScope()
+    val pager = rememberPagerState(initialPage = tab.ordinal) { HomeTab.entries.size }
+    val shown = HomeTab.fromIndex(pager.targetPage)
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { onTabChange(HomeTab.fromIndex(it)) }
+    }
+    LaunchedEffect(tab) { if (pager.settledPage != tab.ordinal && !pager.isScrollInProgress) pager.scrollToPage(tab.ordinal) }
+    val select = { picked: HomeTab ->
+        if (picked == shown) reselected.tryEmit(picked) else scope.launch { pager.animateScrollToPage(picked.ordinal) }
+        Unit
+    }
     Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize()) {
-            if (wide) HomeNavRail(selected = tab, onSelect = { select(it) })
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                tabStates.SaveableStateProvider(tab) {
-                    when (tab) {
+            if (wide) HomeNavRail(selected = shown, onSelect = { select(it) })
+            HorizontalPager(
+                state = pager,
+                userScrollEnabled = !(selecting && shown == HomeTab.Photos),
+                key = { HomeTab.fromIndex(it) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) { page ->
+                val pageTab = HomeTab.fromIndex(page)
+                tabStates.SaveableStateProvider(pageTab) {
+                    when (pageTab) {
                         HomeTab.Photos -> PhotosTab(
                             vm = vm,
                             partialAccess = partialAccess,
@@ -126,13 +149,13 @@ fun HomeScreen(
             }
         }
         AnimatedVisibility(
-            visible = !selecting && !wide,
+            visible = !(selecting && shown == HomeTab.Photos) && !wide,
             enter = fadeIn() + slideInVertically { it },
             exit = fadeOut() + slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             FloatingNavBar(
-                selected = tab,
+                selected = shown,
                 onSelect = { select(it) },
                 modifier = Modifier
                     .navigationBarsPadding()

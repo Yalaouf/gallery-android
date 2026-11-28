@@ -1,11 +1,14 @@
 package com.mephilia.gallery.ui.screens.home
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Photo
 import androidx.compose.material.icons.rounded.Settings
@@ -20,8 +23,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,10 +37,13 @@ import com.mephilia.gallery.data.ON_THIS_DAY_ID
 import com.mephilia.gallery.data.PHOTOS_ID
 import com.mephilia.gallery.data.VIDEOS_ID
 import com.mephilia.gallery.ui.GalleryViewModel
+import com.mephilia.gallery.ui.theme.Dimens
+import com.mephilia.gallery.ui.theme.Spacing
 
 /**
- * The collections tab: groups of items that aren't folders. On this day, favorites, all photos, all videos,
- * the trash (if enabled in the settings) and the locked folder. Albums hidden from Photos are left out of the
+ * The collections tab: groups of items that aren't folders, as a list. On this day on top, as a card taking the
+ * full width, then favorites, all photos, all videos, the trash (if enabled in the settings) and the locked folder,
+ * each with a thumbnail, its name and its item count. On wide windows the list stays centered at a readable width. Albums hidden from Photos are left out of the
  * photos and videos counts and covers.
  *
  * @param onOpenCollection opens a pseudo album by its id (such as [FAVORITES_ID]), with its display name.
@@ -76,34 +84,48 @@ internal fun CollectionsTab(
             )
         },
     ) { padding ->
-        CardGrid(Modifier.padding(padding).fillMaxSize()) {
+        @Composable
+        fun count(items: List<*>) = pluralStringResource(R.plurals.items_count, items.size, items.size)
+        val rowModifier = Modifier.widthIn(max = Dimens.collectionsMaxWidth).padding(horizontal = Spacing.s)
+
+        LazyColumn(
+            Modifier.padding(padding).fillMaxSize(),
+            contentPadding = PaddingValues(bottom = Dimens.floatingBarClearance),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             item(key = "on-this-day") {
-                CollectionCard(
-                    Icons.Rounded.History, onThisDayName,
-                    if (onThisDay.isEmpty()) stringResource(R.string.on_this_day_none) else "${onThisDay.size}",
-                    onThisDay.firstOrNull(),
+                OnThisDayBanner(
+                    title = onThisDayName,
+                    subtitle = if (onThisDay.isEmpty()) stringResource(R.string.on_this_day_none) else count(onThisDay),
+                    cover = onThisDay.firstOrNull(),
+                    modifier = Modifier.widthIn(max = Dimens.collectionsMaxWidth).padding(horizontal = Spacing.l, vertical = Spacing.s),
                 ) { onOpenCollection(ON_THIS_DAY_ID, onThisDayName) }
             }
             item(key = "favorites") {
-                CollectionCard(Icons.Rounded.Favorite, favoritesName, "${favorites.size}", favorites.firstOrNull()) {
+                CollectionRow(Icons.Rounded.Favorite, favoritesName, count(favorites), favorites.firstOrNull(), rowModifier) {
                     onOpenCollection(FAVORITES_ID, favoritesName)
                 }
             }
             item(key = "photos") {
-                CollectionCard(Icons.Rounded.Photo, photosName, "${photos.size}", photoCover) {
+                CollectionRow(Icons.Rounded.Photo, photosName, count(photos), photoCover, rowModifier) {
                     onOpenCollection(PHOTOS_ID, photosName)
                 }
             }
             item(key = "videos") {
-                CollectionCard(Icons.Rounded.Videocam, videosName, "${videos.size}", videoCover) {
+                CollectionRow(Icons.Rounded.Videocam, videosName, count(videos), videoCover, rowModifier) {
                     onOpenCollection(VIDEOS_ID, videosName)
                 }
             }
             if (settings.showTrash) {
-                item(key = "trash") { TrashCard(trash, onClick = onOpenTrash) }
+                item(key = "trash") {
+                    CollectionRow(
+                        Icons.Rounded.Delete, stringResource(R.string.trash_title), count(trash), trash.firstOrNull(), rowModifier,
+                        dimCover = true, onClick = onOpenTrash,
+                    )
+                }
             }
             item(key = "locked") {
-                CollectionCard(Icons.Rounded.Lock, stringResource(R.string.locked_title), null, null, onClick = onOpenLocked)
+                CollectionRow(Icons.Rounded.Lock, stringResource(R.string.locked_title), null, null, rowModifier, onClick = onOpenLocked)
             }
         }
     }

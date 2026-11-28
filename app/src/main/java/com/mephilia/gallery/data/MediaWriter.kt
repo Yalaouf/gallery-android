@@ -8,9 +8,19 @@ import com.mephilia.gallery.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /** Milliseconds in a second. */
 private const val MILLIS_PER_SECOND = 1000
+
+/** Folder of private storage holding the edits being rendered. */
+private const val WORK_DIR = "work"
+
+/** Start of the names of the edits being rendered. */
+private const val TEMP_PREFIX = "edit_"
+
+/** How long a render's file left behind by an interrupted export is kept. */
+private val WORK_FILE_LIFETIME_MS = TimeUnit.DAYS.toMillis(1)
 
 /**
  * Writes to the shared storage through MediaStore: replaces files with their edited version, adds copies,
@@ -101,8 +111,19 @@ class MediaWriter(private val context: Context) {
         if (resolver.update(item.uri, values, null, null) == 0) error(context.getString(R.string.error_rename))
     }
 
-    /** A new temporary file in the cache, for rendering an edit before it's saved. */
-    fun tempFile(extension: String): File = File(context.cacheDir, "edit_${System.currentTimeMillis()}.$extension")
+    /**
+     * A new temporary file for rendering an edit before it's saved, with a name no other render uses.
+     *
+     * It's in private storage rather than the cache: Android may clear the cache while an export is running (when
+     * storage runs low), which made a long GIF export fail at its very end. Files left behind by an export that was
+     * interrupted are removed after a day.
+     */
+    fun tempFile(extension: String): File {
+        val dir = File(context.noBackupFilesDir, WORK_DIR).apply { mkdirs() }
+        val expired = System.currentTimeMillis() - WORK_FILE_LIFETIME_MS
+        dir.listFiles()?.filter { it.lastModified() < expired }?.forEach { it.delete() }
+        return File.createTempFile(TEMP_PREFIX, ".$extension", dir)
+    }
 
     companion object {
         /** The name of an edited copy of [original]: its name with "_edit_" and the time, and the new [extension]. */

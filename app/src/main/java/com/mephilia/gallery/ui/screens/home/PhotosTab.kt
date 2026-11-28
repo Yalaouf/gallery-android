@@ -127,9 +127,9 @@ internal fun PhotosTab(
                         if (partialAccess) item(span = { GridItemSpan(maxLineSpan) }, key = PARTIAL_ACCESS_KEY) {
                             PartialAccessBanner(onRequestAccess)
                         }
-                        if (settings.showOnThisDay && onThisDay.isNotEmpty() && !selection.active) {
+                        if (settings.showOnThisDay && onThisDay.isNotEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }, key = ON_THIS_DAY_KEY) {
-                                OnThisDayRow(onThisDay, onOpenOnThisDay)
+                                OnThisDayRow(onThisDay, onOpen = { if (!selection.active) onOpenOnThisDay(it) })
                             }
                         }
                     },

@@ -353,4 +353,20 @@
     <string name="action_delete_lost">Delete them</string>
     <string name="delete_lost_title">Delete the items that can\'t be opened?</string>
     <string name="delete_lost_text">They\'re deleted for good. Nothing can open them anymore, on this phone or another.</string>
+    <string name="failure_sentence">%1$s. %2$s</string>
+    <string name="failure_no_space">There isn\'t enough free storage. Free up some space and try again.</string>
+    <string name="failure_not_allowed">Android didn\'t allow it. Try again, and accept if Android asks.</string>
+    <string name="failure_file_missing">A file it needed has disappeared. Try again.</string>
+    <string name="failure_unknown">Something went wrong. Try again.</string>
+    <string name="action_copy_details">Copy error details</string>
+    <string name="failure_details_label">Error details</string>
+    <string name="failure_details_copied">Error details copied</string>
+    <string name="failed_trash">Couldn\'t move to the trash</string>
+    <string name="failed_restore">Couldn\'t restore</string>
+    <string name="failed_delete">Couldn\'t delete</string>
+    <string name="failed_favorite">Couldn\'t change the favorites</string>
+    <string name="action_continue_in_background">Continue in background</string>
+    <string name="gif_channel">GIF creation</string>
+    <string name="gif_saved_title">GIF saved</string>
+    <string name="gif_timed_out">Android stopped it after too long in the background. Try again with the app open.</string>
 </resources>

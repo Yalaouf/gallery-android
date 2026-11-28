@@ -36,6 +36,7 @@ import com.mephilia.gallery.ui.components.FullCrop
 import com.mephilia.gallery.ui.components.aspectPresets
 import com.mephilia.gallery.ui.components.centeredCrop
 import com.mephilia.gallery.ui.components.createPlayer
+import com.mephilia.gallery.ui.components.failureText
 import com.mephilia.gallery.ui.components.formatDuration
 import com.mephilia.gallery.ui.components.isInMultiWindow
 import com.mephilia.gallery.ui.components.setMuted
@@ -282,8 +283,11 @@ private fun rememberIsPlaying(player: ExoPlayer): Boolean {
 
 /** Saves the frame at [positionMs] as a photo, with the video's [geometry], and says whether it worked. */
 private suspend fun saveFrame(context: Context, item: MediaItem, positionMs: Long, geometry: PhotoEdits) {
-    val saved = runCatching { saveVideoFrame(context, item, positionMs, geometry) }.isSuccess
-    Toast.makeText(context, context.getString(if (saved) R.string.frame_saved else R.string.frame_failed), Toast.LENGTH_SHORT).show()
+    val message = runCatching { saveVideoFrame(context, item, positionMs, geometry) }.fold(
+        onSuccess = { context.getString(R.string.frame_saved) },
+        onFailure = { failureText(context, R.string.frame_failed, it) },
+    )
+    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 }
 
 /**

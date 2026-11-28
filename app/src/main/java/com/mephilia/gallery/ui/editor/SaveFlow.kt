@@ -43,6 +43,7 @@ import com.mephilia.gallery.data.MediaItem
 import com.mephilia.gallery.data.MediaWriter
 import com.mephilia.gallery.data.SaveMode
 import com.mephilia.gallery.ui.components.AccessDeniedException
+import com.mephilia.gallery.ui.components.FailureDialog
 import com.mephilia.gallery.ui.components.rememberMediaAccess
 import com.mephilia.gallery.ui.theme.Spacing
 import java.io.File
@@ -67,7 +68,7 @@ private sealed interface Phase {
     data class Working(val progress: Float?) : Phase
 
     /** Saving failed, with the error [message]. */
-    data class Failed(val message: String) : Phase
+    data class Failed(val error: Throwable) : Phase
 }
 
 /**
@@ -126,7 +127,7 @@ fun SaveFlow(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            phase = Phase.Failed(e.readableMessage())
+            phase = Phase.Failed(e)
         } finally {
             temp?.delete()
         }
@@ -179,7 +180,7 @@ fun SaveFlow(
             },
         )
         is Phase.Working -> ProgressDialog(stringResource(R.string.saving), current.progress)
-        is Phase.Failed -> FailureDialog(stringResource(R.string.save_failed), current.message, ::cancel)
+        is Phase.Failed -> FailureDialog(stringResource(R.string.save_failed), current.error, ::cancel)
     }
 }
 

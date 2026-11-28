@@ -1,0 +1,8 @@
+Nouveautés de la 1.2.0 :
+• Dossier verrouillé chiffré, derrière votre empreinte ou verrouillage d'écran
+• Affichage adapté aux tablettes, pliants et au mode paysage
+• Balayez entre Photos, Albums et Collections
+• Collections en liste
+• La création de GIF peut continuer en arrière-plan
+• Messages d'erreur plus clairs
+• Corrections : doublons en sortant du dossier verrouillé, fond d'écran absent de « Définir comme », plantage en vidant la corbeille

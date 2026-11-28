@@ -1,0 +1,8 @@
+New in 1.2.0:
+• Locked folder encrypted, behind your fingerprint or screen lock
+• Layouts for tablets, foldables and landscape
+• Swipe between Photos, Albums and Collections
+• Collections as a list
+• GIF creation can continue in the background
+• Clearer error messages
+• Fixes: duplicates when unhiding, wallpaper missing from "Set as", crash when emptying the trash

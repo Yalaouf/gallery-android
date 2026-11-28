@@ -7,6 +7,31 @@ Versions were renumbered on 2026-11-02 to grow more slowly: 1.0 to 1.5 became 1.
 1.1.0 to 1.1.4. The APKs of those versions still show their old number in Settings; from 1.1.5 on, the number shown
 matches.
 
+## [1.2.0] — 2026-11-28
+
+### Added
+- **Encrypted locked folder**: hidden photos and videos are now encrypted (AES-256-GCM), with their name, date and
+  original folder. Their keys are protected by the Android Keystore and only work after your fingerprint or screen
+  lock. Items hidden by earlier versions are encrypted the first time the locked folder is opened. Removing the
+  screen lock erases the key: the folder then says which items can't be opened anymore. The locked folder is no
+  longer copied to a new phone: unhide items before changing phones.
+- **Tablets, foldables and landscape**: a navigation rail on the side, more columns as the window widens, the
+  viewer's actions kept together, and the editors' tools next to the photo or video.
+- **Swipe** left and right between Photos, Albums and Collections.
+- **Collections as a list**, with "On this day" as a wide card on top.
+- **GIFs in the background**: a GIF being created can continue in the background, with its progress in a
+  notification that opens the GIF when it's done.
+- **Clearer error messages**, saying what went wrong in plain words, with a button to copy the technical details for
+  a bug report.
+
+### Fixed
+- **Locked folder**: leaving the locked folder while unhiding photos could leave them in both places, and unhiding
+  them again made duplicates. Leaving the screen while hiding photos could also leave them in both places.
+- **"Set as"** now always offers the wallpaper, even without an app like Google Photos.
+- Emptying the trash, and other changes Android can refuse, no longer close the app when they fail.
+- A long GIF creation could fail at the very end ("ENOENT") if Android cleared the app's cache meanwhile.
+- Starting a selection by long-pressing no longer moves the grid under the finger when "On this day" is shown.
+
 ## [1.1.6] — 2026-11-05
 
 ### Added
@@ -218,6 +243,7 @@ The 1.1.1 release was published with the version number of 1.1.0 inside the app,
 - English and French, following the system language.
 - No internet permission, no trackers.
 
+[1.2.0]: https://github.com/Yalaouf/gallery-android/compare/v1.1.6...v1.2.0
 [1.1.6]: https://github.com/Yalaouf/gallery-android/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/Yalaouf/gallery-android/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/Yalaouf/gallery-android/compare/v1.1.3...v1.1.4

@@ -37,8 +37,9 @@ object TrashUndo {
 
 /**
  * Shows a short message after items are moved to the trash, with an "Undo" button that takes them out of the
- * trash again (asking Android first if needed, as the trash screen's "Restore" does). The message stays about ten
- * seconds, long enough to react, and goes away sooner when other items are moved to the trash.
+ * trash again (asking Android first if needed, as the trash screen's "Restore" does). The message stays a few
+ * seconds (longer if the accessibility settings ask for more time), and goes away sooner when other items are
+ * moved to the trash.
  */
 @Composable
 fun TrashUndoHost(modifier: Modifier = Modifier) {
@@ -52,7 +53,7 @@ fun TrashUndoHost(modifier: Modifier = Modifier) {
             val result = host.showSnackbar(
                 message = resources.getQuantityString(R.plurals.moved_to_trash, count, count),
                 actionLabel = resources.getString(R.string.action_undo),
-                duration = SnackbarDuration.Long,
+                duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 scope.launch { if (access.restore(items.map { it.uri })) MediaEvents.changed() }

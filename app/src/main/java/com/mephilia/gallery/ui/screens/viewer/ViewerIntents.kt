@@ -4,8 +4,8 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LabeledIntent
-import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 import com.mephilia.gallery.R
 import com.mephilia.gallery.data.MediaItem
 import java.util.Locale
@@ -49,7 +49,7 @@ private fun wallpaperIntent(context: Context, item: MediaItem): Intent? = runCat
  */
 internal fun openInMaps(context: Context, latitude: Double, longitude: Double) {
     val geo = String.format(Locale.ROOT, GEO_URI_FORMAT, latitude, longitude, latitude, longitude)
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(geo))) }.onFailure {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, geo.toUri())) }.onFailure {
         Toast.makeText(context, context.getString(R.string.no_maps_app), Toast.LENGTH_SHORT).show()
     }
 }

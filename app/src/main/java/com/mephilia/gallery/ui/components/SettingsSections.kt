@@ -1,7 +1,6 @@
 package com.mephilia.gallery.ui.components
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings as SystemSettings
@@ -28,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.mephilia.gallery.R
@@ -203,7 +203,7 @@ internal fun MediaManagementSettings() {
         }
     } else {
         FilledTonalButton(onClick = {
-            context.startActivity(Intent(SystemSettings.ACTION_REQUEST_MANAGE_MEDIA, Uri.parse("package:${context.packageName}")))
+            context.startActivity(Intent(SystemSettings.ACTION_REQUEST_MANAGE_MEDIA, "package:${context.packageName}".toUri()))
         }) { Text(stringResource(R.string.action_allow)) }
     }
 }

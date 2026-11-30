@@ -102,8 +102,7 @@
             android:exported="true"
             android:taskAffinity="${applicationId}.external"
             android:autoRemoveFromRecents="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
-            android:label="@string/app_name">
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.EDIT" />
                 <category android:name="android.intent.category.DEFAULT" />

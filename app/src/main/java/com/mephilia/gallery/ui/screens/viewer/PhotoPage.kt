@@ -9,10 +9,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalWindowInfo
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
@@ -36,11 +34,8 @@ private const val MAX_DECODED_SIZE_PX = 4096
 @Composable
 internal fun PhotoPage(item: MediaItem, onTap: () -> Unit) {
     val context = LocalContext.current
-    val config = LocalConfiguration.current
-    val density = LocalDensity.current
-    val maxPx = with(density) {
-        (maxOf(config.screenWidthDp, config.screenHeightDp).dp.toPx() * ZOOM_DETAIL_FACTOR).toInt()
-    }.coerceAtMost(MAX_DECODED_SIZE_PX)
+    val window = LocalWindowInfo.current.containerSize
+    val maxPx = (maxOf(window.width, window.height) * ZOOM_DETAIL_FACTOR).toInt().coerceAtMost(MAX_DECODED_SIZE_PX)
     var loaded by remember(item.id) { mutableStateOf(false) }
     var shownKey by rememberSaveable(item.id) { mutableStateOf<String?>(null) }
     val key = "full:${item.uri}@${item.dateModified}"

@@ -39,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -86,6 +88,7 @@ fun GifExportFlow(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var sizeIndex by rememberSaveable { mutableIntStateOf(DEFAULT_CHOICE_INDEX) }
     var fpsIndex by rememberSaveable { mutableIntStateOf(DEFAULT_CHOICE_INDEX) }
     var loop by rememberSaveable { mutableStateOf(true) }
@@ -148,7 +151,7 @@ fun GifExportFlow(
         )
         is GifJobState.Done -> LaunchedEffect(current) {
             GifJobs.forget(running.id)
-            Toast.makeText(context, context.getString(R.string.gif_saved, current.name), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, resources.getString(R.string.gif_saved, current.name), Toast.LENGTH_LONG).show()
             onDismiss()
         }
         is GifJobState.Failed -> FailureDialog(stringResource(R.string.gif_failed), current.error) {
@@ -201,8 +204,9 @@ private fun GifOptions(
             Switch(checked = loop, onCheckedChange = onLoopChange)
         }
         Spacer(Modifier.height(Spacing.s))
+        val frames = gifFrameCount(durationMs, GIF_FPS[fpsIndex])
         Text(
-            stringResource(R.string.gif_summary, GIF_SIZES[sizeIndex], formatDuration(durationMs), gifFrameCount(durationMs, GIF_FPS[fpsIndex])),
+            pluralStringResource(R.plurals.gif_summary, frames, GIF_SIZES[sizeIndex], formatDuration(durationMs), frames),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

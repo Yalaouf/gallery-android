@@ -167,7 +167,7 @@ internal fun DayHeader(
 private fun SelectionMark(isSelected: Boolean, modifier: Modifier = Modifier, onPhoto: Boolean = true) {
     if (isSelected) {
         Icon(
-            Icons.Rounded.CheckCircle, stringResource(R.string.selected),
+            Icons.Rounded.CheckCircle, stringResource(R.string.item_selected),
             tint = MaterialTheme.colorScheme.primary,
             modifier = modifier
                 .size(CHECK_SIZE)

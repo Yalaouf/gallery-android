@@ -1,4 +1,5 @@
-# Runs the unit tests on every push and pull request: the run (and the commit's check) fails if a test breaks.
+# Runs the unit tests and lint on every push and pull request: the run (and the commit's check) fails if a test
+# breaks or lint finds an error.
 name: Tests
 
 on:
@@ -54,6 +55,11 @@ jobs:
 
       - name: Run the unit tests
         run: ./gradlew :app:testDebugUnitTest
+
+      # Fails on lint errors only: warnings (a newer dependency version, for instance) would make runs fail
+      # without any change to the code
+      - name: Run lint
+        run: ./gradlew :app:lintDebug
 
       # Lists each failed test and its message on the run's summary page
       - name: Summarize failures

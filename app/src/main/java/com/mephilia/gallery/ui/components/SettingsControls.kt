@@ -67,10 +67,10 @@ internal fun <T> SegmentedChoice(
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier.fillMaxWidth(),
+    modifier: Modifier = Modifier,
     showCheck: Boolean = true,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
                 selected = selected == option,

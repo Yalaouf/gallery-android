@@ -2,7 +2,9 @@ package com.mephilia.gallery.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 
 /** Width from which the window counts as wide: Material's "medium" windows (unfolded phones, tablets, landscape). */
 private const val WIDE_WIDTH_DP = 600
@@ -22,7 +24,8 @@ data class WindowLayout(val wide: Boolean, val sideBySide: Boolean)
  */
 @Composable
 fun windowLayout(): WindowLayout {
-    val configuration = LocalConfiguration.current
-    val wide = configuration.screenWidthDp >= WIDE_WIDTH_DP
-    return WindowLayout(wide = wide, sideBySide = wide && configuration.screenWidthDp > configuration.screenHeightDp)
+    val size = LocalWindowInfo.current.containerSize
+    val widthDp = with(LocalDensity.current) { size.width.toDp() }
+    val wide = widthDp >= WIDE_WIDTH_DP.dp
+    return WindowLayout(wide = wide, sideBySide = wide && size.width > size.height)
 }

@@ -44,7 +44,7 @@
     <string name="empty_albums">No albums</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
-    <string name="selected">Selected</string>
+    <string name="item_selected">Selected</string>
 
     <string name="sort_newest">Newest</string>
     <string name="sort_oldest">Oldest</string>
@@ -154,7 +154,7 @@
     <string name="save_for_photos">Photos</string>
     <string name="save_for_videos">Videos</string>
     <string name="photo_quality">Photo quality</string>
-    <string name="photo_quality_desc">Higher quality means larger files. 90–95% is a good balance.</string>
+    <string name="photo_quality_desc" formatted="false">Higher quality means larger files. 90–95% is a good balance.</string>
     <string name="keep_location">Keep location</string>
     <string name="keep_location_desc">Keep GPS coordinates in edited photos</string>
     <string name="settings_deletion">Deletion</string>
@@ -169,7 +169,10 @@
     <string name="gif_size">Size (longest side, in pixels)</string>
     <string name="gif_smoothness">Smoothness (frames per second)</string>
     <string name="gif_fps">%1$d</string>
-    <string name="gif_summary">%1$d px · %2$s · %3$d frames. The GIF is saved as a new image, the video is not changed.</string>
+    <plurals name="gif_summary">
+        <item quantity="one">%1$d px · %2$s · %3$d frame. The GIF is saved as a new image, the video is not changed.</item>
+        <item quantity="other">%1$d px · %2$s · %3$d frames. The GIF is saved as a new image, the video is not changed.</item>
+    </plurals>
     <string name="gif_export">Export</string>
     <string name="gif_creating">Creating GIF…</string>
     <string name="gif_saved">GIF saved: %1$s</string>

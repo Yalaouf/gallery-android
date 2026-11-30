@@ -43,7 +43,7 @@ import com.mephilia.gallery.ui.components.AlbumOptionsSheet
 import com.mephilia.gallery.ui.components.EmptyState
 import com.mephilia.gallery.ui.components.canRenameFolder
 import com.mephilia.gallery.ui.components.normalizeForSearch
-import com.mephilia.gallery.ui.components.snappyItemModifier
+import com.mephilia.gallery.ui.components.snappyItem
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -124,7 +124,7 @@ internal fun AlbumsTab(
                 shown.isEmpty() -> EmptyState(Icons.Rounded.Search, stringResource(R.string.no_album_match, query.trim()))
                 else -> CardGrid(state = gridState) {
                     items(shown, key = { it.id }) { album ->
-                        Box(snappyItemModifier()) {
+                        Box(Modifier.snappyItem(this)) {
                             val isPinned = album.relativePath in pinned
                             val isExcluded = album.relativePath in excluded
                             AlbumCard(album, pinned = isPinned, excluded = isExcluded, onLongClick = { menuAlbum = album }) { onOpen(album) }

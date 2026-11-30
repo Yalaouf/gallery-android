@@ -11,6 +11,7 @@ import android.os.ProxyFileDescriptorCallback
 import android.os.storage.StorageManager
 import android.system.ErrnoException
 import android.system.OsConstants
+import androidx.core.net.toUri
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -82,6 +83,6 @@ class LockedProvider : ContentProvider() {
         private val handler by lazy { Handler(HandlerThread("locked-files").apply { start() }.looper) }
 
         /** The URI of the locked file numbered [number], for the app [packageName]. */
-        fun uri(packageName: String, number: Long): Uri = Uri.parse("content://$packageName$AUTHORITY_SUFFIX/$number")
+        fun uri(packageName: String, number: Long): Uri = "content://$packageName$AUTHORITY_SUFFIX/$number".toUri()
     }
 }

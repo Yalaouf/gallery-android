@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mephilia.gallery.R
@@ -96,6 +97,7 @@ fun SaveFlow(
     onSaved: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val writer = remember { MediaWriter(context) }
     val access = rememberMediaAccess()
@@ -137,21 +139,21 @@ fun SaveFlow(
         if (sameFormat) {
             access.write(listOf(item.uri)) { writer.overwrite(item.uri, temp) }
             MediaEvents.replaced(item.id)
-            finish(context.getString(R.string.saved_replaced))
+            finish(resources.getString(R.string.saved_replaced))
         } else {
             val name = item.name.substringBeforeLast('.', item.name) + ".$outputExtension"
             writer.insertCopy(item, temp, name, outputMime)
             val deleted = access.delete(listOf(item.uri))
             if (deleted) MediaEvents.removed(listOf(item.id))
             MediaEvents.changed()
-            finish(context.getString(if (deleted) R.string.saved_replaced else R.string.saved_copy))
+            finish(resources.getString(if (deleted) R.string.saved_replaced else R.string.saved_copy))
         }
     }
 
     fun copy() = run { temp ->
         writer.insertCopy(item, temp, MediaWriter.copyName(item.name, outputExtension), outputMime)
         MediaEvents.changed()
-        finish(context.getString(R.string.saved_copy))
+        finish(resources.getString(R.string.saved_copy))
     }
 
     fun save(mode: SaveMode) {

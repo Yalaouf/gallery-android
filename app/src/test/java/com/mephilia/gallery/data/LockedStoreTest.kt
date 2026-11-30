@@ -319,6 +319,21 @@ class LockedStoreTest {
     }
 
     @Test
+    fun aDamagedIndexDoesNotMakeAPendingCopyLookLocked() = runBlocking {
+        val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        legacyItem(321, "old.jpg", byteArrayOf(1))
+        val original = galleryPhoto(mediaStore, "a.jpg", byteArrayOf(2, 3))
+        val copy = store().add(original)
+        File(lockedDir, "index.json").writeText("{ not json")
+        File(lockedDir, "index.json.bak").delete()
+
+        val items = reopen().items
+        assertTrue("the interrupted copy is still recognized and removed", items.none { it.id == copy.id })
+        assertFalse(fileOf(copy).exists())
+        assertTrue("the original is untouched", mediaStore.rows.containsKey(original.id))
+    }
+
+    @Test
     fun settleFollowsEachOriginal() = runBlocking {
         val mediaStore = Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
         val store = store()

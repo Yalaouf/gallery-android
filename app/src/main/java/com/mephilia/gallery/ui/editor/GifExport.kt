@@ -5,13 +5,14 @@ import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import androidx.core.graphics.scale
 import com.mephilia.gallery.data.GifEncoder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /** Longest part of a video that can become a GIF: longer GIFs get too heavy. */
 const val GIF_MAX_DURATION_MS = 15_000L
@@ -123,12 +124,12 @@ private fun extractionSize(info: VideoInfo, edits: PhotoEdits, maxSide: Int): In
 private fun Bitmap.scaleDownSmooth(targetWidth: Int, targetHeight: Int): Bitmap {
     var current = this
     while (current.width >= targetWidth * 2 && current.height >= targetHeight * 2) {
-        val half = Bitmap.createScaledBitmap(current, current.width / 2, current.height / 2, true)
+        val half = current.scale(current.width / 2, current.height / 2, true)
         if (current !== this) current.recycle()
         current = half
     }
     if (current.width == targetWidth && current.height == targetHeight) return current
-    val result = Bitmap.createScaledBitmap(current, targetWidth, targetHeight, true)
+    val result = current.scale(targetWidth, targetHeight, true)
     if (current !== this && current !== result) current.recycle()
     return result
 }

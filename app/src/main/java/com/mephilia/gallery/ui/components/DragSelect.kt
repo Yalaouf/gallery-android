@@ -56,13 +56,13 @@ private const val NANOS_PER_SECOND = 1_000_000_000f
  * @param itemAt the item under a position in the grid, if any.
  */
 @Composable
-internal fun rememberDragSelectModifier(
+internal fun Modifier.dragSelect(
     state: LazyGridState,
     items: List<MediaItem>,
     selection: MediaSelection?,
     itemAt: (Offset) -> MediaItem?,
 ): Modifier {
-    if (selection == null) return Modifier
+    if (selection == null) return this
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val topZone = with(density) { TOP_SCROLL_ZONE.toPx() }
@@ -93,7 +93,7 @@ internal fun rememberDragSelectModifier(
         }
     }
 
-    return Modifier.pointerInput(items) {
+    return this.pointerInput(items) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (!awaitStillLongPress(down)) return@awaitEachGesture

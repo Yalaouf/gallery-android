@@ -1,6 +1,7 @@
 package com.mephilia.gallery.data
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 
 /** Name of the preferences file of the view choices. */
@@ -44,32 +45,32 @@ class Prefs(context: Context) {
     /** How the photos are sorted. */
     var mediaSort: MediaSort
         get() = enumOr(preferences.getString(KEY_MEDIA_SORT, null), MediaSort.DateDesc)
-        set(value) = preferences.edit().putString(KEY_MEDIA_SORT, value.name).apply()
+        set(value) = preferences.edit { putString(KEY_MEDIA_SORT, value.name) }
 
     /** Which items the photos tab shows. */
     var mediaFilter: MediaFilter
         get() = enumOr(preferences.getString(KEY_MEDIA_FILTER, null), MediaFilter.All)
-        set(value) = preferences.edit().putString(KEY_MEDIA_FILTER, value.name).apply()
+        set(value) = preferences.edit { putString(KEY_MEDIA_FILTER, value.name) }
 
     /** How the albums are sorted. */
     var albumSort: AlbumSort
         get() = enumOr(preferences.getString(KEY_ALBUM_SORT, null), AlbumSort.Modified)
-        set(value) = preferences.edit().putString(KEY_ALBUM_SORT, value.name).apply()
+        set(value) = preferences.edit { putString(KEY_ALBUM_SORT, value.name) }
 
     /** Whether the albums are sorted in descending order. */
     var albumSortDescending: Boolean
         get() = preferences.getBoolean(KEY_ALBUM_SORT_DESCENDING, true)
-        set(value) = preferences.edit().putBoolean(KEY_ALBUM_SORT_DESCENDING, value).apply()
+        set(value) = preferences.edit { putBoolean(KEY_ALBUM_SORT_DESCENDING, value) }
 
     /** Whether the folders of the move and copy sheet are sorted by most recent change (otherwise by name). */
     var moveSortRecent: Boolean
         get() = preferences.getBoolean(KEY_MOVE_SORT_RECENT, false)
-        set(value) = preferences.edit().putBoolean(KEY_MOVE_SORT_RECENT, value).apply()
+        set(value) = preferences.edit { putBoolean(KEY_MOVE_SORT_RECENT, value) }
 
     /** Number of columns of the photo grid. */
     var gridColumns: Int
         get() = preferences.getInt(KEY_GRID_COLUMNS, DEFAULT_GRID_COLUMNS)
-        set(value) = preferences.edit().putInt(KEY_GRID_COLUMNS, value).apply()
+        set(value) = preferences.edit { putInt(KEY_GRID_COLUMNS, value) }
 
     /** Relative paths of the pinned albums, in the order they were pinned. */
     var pinnedAlbums: List<String>
@@ -77,12 +78,12 @@ class Prefs(context: Context) {
             val array = JSONArray(preferences.getString(KEY_PINNED_ALBUMS, null) ?: return emptyList())
             List(array.length()) { array.getString(it) }
         }.getOrDefault(emptyList())
-        set(value) = preferences.edit().putString(KEY_PINNED_ALBUMS, JSONArray(value).toString()).apply()
+        set(value) = preferences.edit { putString(KEY_PINNED_ALBUMS, JSONArray(value).toString()) }
 
     /** Relative paths of the albums whose items are hidden from the Photos tab and the collections. */
     var excludedAlbums: Set<String>
         get() = preferences.getStringSet(KEY_EXCLUDED_ALBUMS, null).orEmpty().toSet()
-        set(value) = preferences.edit().putStringSet(KEY_EXCLUDED_ALBUMS, value).apply()
+        set(value) = preferences.edit { putStringSet(KEY_EXCLUDED_ALBUMS, value) }
 
     /** The value of [E] called [name], or [default] if there is none (unset, or from an older version). */
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

@@ -4,6 +4,7 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.preferEndFirstIntrinsicSize
 import coil3.gif.AnimatedImageDecoder
 import coil3.request.crossfade
@@ -27,6 +28,11 @@ class GalleryApp : Application(), SingletonImageLoader.Factory {
         AppSettings.init(this)
     }
 
+    /**
+     * [preferEndFirstIntrinsicSize] is marked experimental by Coil, so it may change in a future version: if it's
+     * removed, cropped photos must still show at their new size right after saving.
+     */
+    @OptIn(ExperimentalCoilApi::class)
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
             .components {

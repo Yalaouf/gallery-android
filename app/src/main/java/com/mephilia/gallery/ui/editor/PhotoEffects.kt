@@ -9,6 +9,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import androidx.compose.ui.geometry.Offset
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -81,8 +83,8 @@ data class Mark(val points: List<Offset>, val width: Float, val color: Int, val 
 /** A pixelated copy of this bitmap: averaged blocks, so the hidden details can't be recovered. */
 fun Bitmap.mosaic(): Bitmap {
     val block = max(MIN_MOSAIC_BLOCK, max(width, height) / MOSAIC_BLOCKS)
-    val small = Bitmap.createScaledBitmap(this, max(1, width / block), max(1, height / block), true)
-    val big = Bitmap.createScaledBitmap(small, width, height, false)
+    val small = scale(max(1, width / block), max(1, height / block), true)
+    val big = small.scale(width, height, false)
     if (small !== big) small.recycle()
     return big
 }
@@ -100,7 +102,7 @@ fun strokePath(points: List<Offset>, width: Float, height: Float): Path {
 /** A new bitmap with [adjust] then [marks] applied, or this one if there is nothing to apply. */
 fun Bitmap.withEffects(adjust: Adjustments, marks: List<Mark>): Bitmap {
     if (adjust.isIdentity && marks.isEmpty()) return this
-    val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val out = createBitmap(width, height)
     val canvas = Canvas(out)
     canvas.drawBitmap(this, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG).apply {
         if (!adjust.isIdentity) colorFilter = ColorMatrixColorFilter(adjust.colorMatrix())

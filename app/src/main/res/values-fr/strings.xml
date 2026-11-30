@@ -1,4 +1,8 @@
-<resources>
+<!--
+    Some plurals have a "one" form without the number ("Mettre à la corbeille ?"). In French, "one" also covers 0,
+    but these are only used with at least one item, so they're marked tools:ignore="ImpliedQuantity".
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Galerie</string>
 
     <string name="action_cancel">Annuler</string>
@@ -47,7 +51,7 @@
     <string name="empty_albums">Aucun album</string>
     <string name="today">Aujourd\'hui</string>
     <string name="yesterday">Hier</string>
-    <string name="selected">Sélectionné</string>
+    <string name="item_selected">Sélectionné</string>
 
     <string name="sort_newest">Plus récentes</string>
     <string name="sort_oldest">Plus anciennes</string>
@@ -77,7 +81,7 @@
     <string name="sound_on">Activer le son</string>
     <string name="sound_off">Couper le son</string>
 
-    <plurals name="trash_title">
+    <plurals name="trash_title" tools:ignore="ImpliedQuantity">
         <item quantity="one">Mettre à la corbeille ?</item>
         <item quantity="many">Mettre %d éléments à la corbeille ?</item>
         <item quantity="other">Mettre %d éléments à la corbeille ?</item>
@@ -161,7 +165,7 @@
     <string name="save_for_photos">Photos</string>
     <string name="save_for_videos">Vidéos</string>
     <string name="photo_quality">Qualité des photos</string>
-    <string name="photo_quality_desc">Plus la qualité est haute, plus le fichier est lourd. 90–95 % est un bon compromis.</string>
+    <string name="photo_quality_desc" formatted="false">Plus la qualité est haute, plus le fichier est lourd. 90–95 % est un bon compromis.</string>
     <string name="keep_location">Conserver la position</string>
     <string name="keep_location_desc">Garde les coordonnées GPS dans les photos modifiées</string>
     <string name="settings_deletion">Suppression</string>
@@ -176,7 +180,11 @@
     <string name="gif_size">Taille (plus grand côté, en pixels)</string>
     <string name="gif_smoothness">Fluidité (images par seconde)</string>
     <string name="gif_fps">%1$d</string>
-    <string name="gif_summary">%1$d px · %2$s · %3$d images. Le GIF est enregistré comme nouvelle image, la vidéo n\'est pas modifiée.</string>
+    <plurals name="gif_summary">
+        <item quantity="one">%1$d px · %2$s · %3$d image. Le GIF est enregistré comme nouvelle image, la vidéo n\'est pas modifiée.</item>
+        <item quantity="many">%1$d px · %2$s · %3$d images. Le GIF est enregistré comme nouvelle image, la vidéo n\'est pas modifiée.</item>
+        <item quantity="other">%1$d px · %2$s · %3$d images. Le GIF est enregistré comme nouvelle image, la vidéo n\'est pas modifiée.</item>
+    </plurals>
     <string name="gif_export">Exporter</string>
     <string name="gif_creating">Création du GIF…</string>
     <string name="gif_saved">GIF enregistré : %1$s</string>
@@ -328,7 +336,7 @@
     <string name="album_renamed">Album renommé en %s</string>
     <string name="album_deleted">Album supprimé</string>
     <string name="delete_album_title">Supprimer « %s » ?</string>
-    <plurals name="delete_album_text">
+    <plurals name="delete_album_text" tools:ignore="ImpliedQuantity">
         <item quantity="one">Son élément sera mis à la corbeille, où il restera récupérable pendant 30 jours.</item>
         <item quantity="many">Ses %d éléments seront mis à la corbeille, où ils resteront récupérables pendant 30 jours.</item>
         <item quantity="other">Ses %d éléments seront mis à la corbeille, où ils resteront récupérables pendant 30 jours.</item>
@@ -347,18 +355,18 @@
     <string name="edit_date_keep_gaps">Garder l\'écart entre eux</string>
     <string name="edit_date_keep_gaps_on">Le plus ancien prend cette date, les autres sont décalés d\'autant</string>
     <string name="edit_date_keep_gaps_off">Ils prennent tous cette date</string>
-    <plurals name="date_changed">
+    <plurals name="date_changed" tools:ignore="ImpliedQuantity">
         <item quantity="one">Date modifiée</item>
         <item quantity="many">Date modifiée pour %d éléments</item>
         <item quantity="other">Date modifiée pour %d éléments</item>
     </plurals>
-    <plurals name="remove_location_title">
+    <plurals name="remove_location_title" tools:ignore="ImpliedQuantity">
         <item quantity="one">Retirer le lieu ?</item>
         <item quantity="many">Retirer le lieu de %d éléments ?</item>
         <item quantity="other">Retirer le lieu de %d éléments ?</item>
     </plurals>
     <string name="remove_location_text">La position GPS est supprimée du fichier lui-même. Cette action est irréversible.</string>
-    <plurals name="location_removed">
+    <plurals name="location_removed" tools:ignore="ImpliedQuantity">
         <item quantity="one">Lieu retiré</item>
         <item quantity="many">Lieu retiré de %d éléments</item>
         <item quantity="other">Lieu retiré de %d éléments</item>

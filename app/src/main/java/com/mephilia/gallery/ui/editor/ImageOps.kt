@@ -9,14 +9,15 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
 import androidx.compose.ui.geometry.Rect
+import androidx.core.graphics.createBitmap
 import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.data.MediaItem
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Most pixels decoded for a full-size render, to stay within memory; bigger photos are scaled down to it. */
 private const val MAX_FULL_PIXELS = 50_000_000
@@ -141,7 +142,7 @@ private fun Bitmap.applyEditsWithAngle(edits: PhotoEdits): Bitmap {
         -(shownHeight - zoomedHeight) / 2 - edits.crop.top * zoomedHeight,
     )
 
-    val out = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
+    val out = createBitmap(outWidth, outHeight)
     Canvas(out).drawBitmap(this, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
     return out
 }

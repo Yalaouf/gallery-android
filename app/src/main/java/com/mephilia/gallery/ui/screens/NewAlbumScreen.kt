@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,7 @@ private val BOTTOM_BAR_ELEVATION = 3.dp
 fun NewAlbumScreen(vm: GalleryViewModel, name: String, onClose: () -> Unit) {
     ThemedSystemBars()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val media by vm.media.collectAsStateWithLifecycle()
     val sort by vm.mediaSort.collectAsStateWithLifecycle()
     val columns by vm.gridColumns.collectAsStateWithLifecycle()
@@ -86,7 +88,7 @@ fun NewAlbumScreen(vm: GalleryViewModel, name: String, onClose: () -> Unit) {
                     writer.lastMoveFailures
                 }
                 val done = chosen.size - failed
-                val message = context.resources.getQuantityString(if (copy) R.plurals.copied_to else R.plurals.moved_to, done, done, name)
+                val message = resources.getQuantityString(if (copy) R.plurals.copied_to else R.plurals.moved_to, done, done, name)
                 MediaEvents.changed()
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 onClose()

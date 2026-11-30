@@ -83,7 +83,6 @@ fun MediaGrid(
         return byId[hit.key as? Long ?: return null]
     }
 
-    val dragSelect = rememberDragSelectModifier(state, items, selection, ::itemAt)
 
     Box(modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -92,7 +91,7 @@ fun MediaGrid(
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
             verticalArrangement = Arrangement.spacedBy(GRID_GAP),
-            modifier = Modifier.fillMaxSize().then(dragSelect),
+            modifier = Modifier.fillMaxSize().dragSelect(state, items, selection, ::itemAt),
         ) {
             header?.invoke(this)
             items(
@@ -112,11 +111,11 @@ fun MediaGrid(
                         selectionMode = selectionMode,
                         allSelected = entry.ids.all { it in selected },
                         onToggle = { selection?.toggleAll(entry.ids) },
-                        modifier = snappyItemModifier(),
+                        modifier = Modifier.snappyItem(this),
                     )
                     is GridEntry.Cell -> MediaThumbnail(
                         item = entry.item,
-                        modifier = snappyItemModifier(),
+                        modifier = Modifier.snappyItem(this),
                         selectionMode = selectionMode,
                         isSelected = entry.item.id in selected,
                         badge = badge?.invoke(entry.item),
@@ -176,8 +175,9 @@ private fun dateAtIndex(index: Int, state: LazyGridState, entries: List<GridEntr
  * Animates grid items into place: removed items vanish at once (a fade-out reads as a delay after deleting),
  * and their neighbours slide into place quickly.
  */
-fun LazyGridItemScope.snappyItemModifier(): Modifier =
-    Modifier.animateItem(
+fun Modifier.snappyItem(scope: LazyGridItemScope): Modifier = with(scope) {
+    this@snappyItem.animateItem(
         fadeOutSpec = null,
         placementSpec = spring(stiffness = Spring.StiffnessMedium, visibilityThreshold = IntOffset.VisibilityThreshold),
     )
+}

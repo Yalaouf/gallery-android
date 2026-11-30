@@ -1,12 +1,11 @@
 package com.mephilia.gallery.ui.components
 
-import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -53,5 +52,5 @@ fun ExoPlayer.setMuted(muted: Boolean) {
 @Composable
 fun isInMultiWindow(): Boolean {
     LocalConfiguration.current
-    return (LocalContext.current as? Activity)?.isInMultiWindowMode == true
+    return LocalActivity.current?.isInMultiWindowMode == true
 }

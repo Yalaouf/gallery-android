@@ -3,6 +3,7 @@ package com.mephilia.gallery.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.StringRes
+import androidx.core.content.edit
 import com.mephilia.gallery.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -167,24 +168,24 @@ object AppSettings {
     fun update(transform: (Settings) -> Settings) {
         state.update(transform)
         val settings = state.value
-        preferences.edit()
-            .putString(KEY_THEME, settings.theme.name)
-            .putBoolean(KEY_DYNAMIC_COLOR, settings.dynamicColor)
-            .putBoolean(KEY_PURE_BLACK, settings.pureBlack)
-            .putInt(KEY_START_TAB, settings.startTab)
-            .putBoolean(KEY_AUTOPLAY, settings.autoplayVideos)
-            .putBoolean(KEY_ALWAYS_MUTED, settings.alwaysMuted)
-            .putBoolean(KEY_LOOP, settings.loopVideos)
-            .putString(KEY_SAVE_MODE_PHOTO, settings.saveModePhoto.name)
-            .putString(KEY_SAVE_MODE_VIDEO, settings.saveModeVideo.name)
-            .putInt(KEY_JPEG_QUALITY, settings.jpegQuality)
-            .putBoolean(KEY_KEEP_LOCATION, settings.keepLocation)
-            .putBoolean(KEY_CONFIRM_DELETE, settings.confirmDelete)
-            .putBoolean(KEY_SHOW_TRASH, settings.showTrash)
-            .putBoolean(KEY_STRIP_LOCATION_SHARE, settings.stripLocationOnShare)
-            .putInt(KEY_SLIDESHOW_SECONDS, settings.slideshowSeconds)
-            .putBoolean(KEY_ON_THIS_DAY, settings.showOnThisDay)
-            .apply()
+        preferences.edit {
+            putString(KEY_THEME, settings.theme.name)
+            putBoolean(KEY_DYNAMIC_COLOR, settings.dynamicColor)
+            putBoolean(KEY_PURE_BLACK, settings.pureBlack)
+            putInt(KEY_START_TAB, settings.startTab)
+            putBoolean(KEY_AUTOPLAY, settings.autoplayVideos)
+            putBoolean(KEY_ALWAYS_MUTED, settings.alwaysMuted)
+            putBoolean(KEY_LOOP, settings.loopVideos)
+            putString(KEY_SAVE_MODE_PHOTO, settings.saveModePhoto.name)
+            putString(KEY_SAVE_MODE_VIDEO, settings.saveModeVideo.name)
+            putInt(KEY_JPEG_QUALITY, settings.jpegQuality)
+            putBoolean(KEY_KEEP_LOCATION, settings.keepLocation)
+            putBoolean(KEY_CONFIRM_DELETE, settings.confirmDelete)
+            putBoolean(KEY_SHOW_TRASH, settings.showTrash)
+            putBoolean(KEY_STRIP_LOCATION_SHARE, settings.stripLocationOnShare)
+            putInt(KEY_SLIDESHOW_SECONDS, settings.slideshowSeconds)
+            putBoolean(KEY_ON_THIS_DAY, settings.showOnThisDay)
+        }
     }
 
     /** The save mode called [name], or null if there is none. */

@@ -3,20 +3,21 @@ package com.mephilia.gallery.data
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import androidx.core.net.toUri
 import java.io.File
-import java.io.FilterInputStream
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Name of the locked folder in the app's private storage. */
 internal const val LOCKED_DIR = "locked"
@@ -449,7 +450,7 @@ class LockedStore(context: Context, private val keys: LockedKeys = KeystoreLocke
 
     /** Whether the gallery item at [uri] still exists, or null if that can't be checked. */
     private fun originalExists(uri: String): Boolean? = runCatching {
-        resolver.query(Uri.parse(uri), arrayOf(MediaStore.MediaColumns._ID), null, null, null)?.use { it.moveToFirst() }
+        resolver.query(uri.toUri(), arrayOf(MediaStore.MediaColumns._ID), null, null, null)?.use { it.moveToFirst() }
     }.getOrNull()
 
     /**

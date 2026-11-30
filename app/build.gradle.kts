@@ -18,7 +18,9 @@ val releaseStoreFile = releaseSetting("release.storeFile", "RELEASE_KEYSTORE_PAT
 android {
     namespace = "com.mephilia.gallery"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

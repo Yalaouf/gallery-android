@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalView
 import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.data.MediaEvents
@@ -17,6 +18,7 @@ import com.mephilia.gallery.data.MediaItem
 import com.mephilia.gallery.ui.components.MediaAccess
 import com.mephilia.gallery.ui.components.restoreFromLocked
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
 
 /** Milliseconds in a second, to turn the slideshow setting into a delay. */
 private const val MILLIS_PER_SECOND = 1000L
@@ -69,15 +71,22 @@ internal enum class ViewerDialog {
  * Page numbers shift when items are added or removed elsewhere (e.g. a screenshot taken while viewing), and the
  * item shown must not change because of that: when [list] changes, the pager moves to wherever the current item
  * now is. If the current item is gone (deleted), the one now in its place becomes the current item.
+ *
+ * Nothing is moved while a swipe is under way: a list arriving as a swipe ends (as after saving an edit, when
+ * Android reads the file again) would otherwise send the user back to the page they were leaving. The current item
+ * is updated each time the pager comes to rest.
  */
 @Composable
 internal fun rememberCurrentItemId(pager: PagerState, list: List<MediaItem>, startId: Long): Long {
     var currentId by remember { mutableLongStateOf(startId) }
     val latestList by rememberUpdatedState(list)
-    LaunchedEffect(pager.settledPage) {
-        latestList.getOrNull(pager.settledPage)?.let { currentId = it.id }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.isScrollInProgress to pager.settledPage }
+            .filter { (scrolling, _) -> !scrolling }
+            .collect { (_, page) -> latestList.getOrNull(page)?.let { currentId = it.id } }
     }
     LaunchedEffect(list) {
+        if (pager.isScrollInProgress) return@LaunchedEffect
         val index = list.indexOfFirst { it.id == currentId }
         when {
             index < 0 -> list.getOrNull(pager.currentPage.coerceIn(0, list.lastIndex))?.let { currentId = it.id }

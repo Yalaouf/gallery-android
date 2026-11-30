@@ -7,6 +7,24 @@ Versions were renumbered on 2026-11-02 to grow more slowly: 1.0 to 1.5 became 1.
 1.1.0 to 1.1.4. The APKs of those versions still show their old number in Settings; from 1.1.5 on, the number shown
 matches.
 
+## [1.2.1] — 2026-11-30
+
+### Added
+- **Undo after deleting**: moving photos or videos to the trash shows a message with an "Undo" button that puts
+  them back, from the grid and from the viewer.
+- **Motion Photos** (Pixel and phones using the same format): a badge on their thumbnails, and a button in the
+  viewer to play their video. It's read straight from the file, also in the locked folder.
+- **"On this day" home screen widget**: a photo taken on this day in previous years, opening it in the app.
+- **GIF queue**: several GIFs can be started; they're created one after the other, and a waiting one can be
+  cancelled from its notification.
+
+### Fixed
+- Swiping to the next photo right after saving an edit no longer sends you back to the edited photo.
+
+### Changed
+- Updated dependencies (Compose, Android Gradle plugin, Gradle); the app now builds against API 37.1.
+- Code cleanup: lint finds no errors or warnings, and it now runs on every push.
+
 ## [1.2.0] — 2026-11-28
 
 ### Added
@@ -243,6 +261,7 @@ The 1.1.1 release was published with the version number of 1.1.0 inside the app,
 - English and French, following the system language.
 - No internet permission, no trackers.
 
+[1.2.1]: https://github.com/Yalaouf/gallery-android/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Yalaouf/gallery-android/compare/v1.1.6...v1.2.0
 [1.1.6]: https://github.com/Yalaouf/gallery-android/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/Yalaouf/gallery-android/compare/v1.1.4...v1.1.5

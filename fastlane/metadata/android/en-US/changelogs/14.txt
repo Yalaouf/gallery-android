@@ -1,0 +1,6 @@
+New in 1.2.1:
+• Undo right after deleting
+• Motion Photos: badge and playback
+• "On this day" home screen widget
+• Several GIFs can be created in a row
+• Fix: swiping right after saving an edit no longer jumps back

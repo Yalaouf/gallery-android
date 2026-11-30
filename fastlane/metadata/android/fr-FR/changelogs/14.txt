@@ -1,0 +1,6 @@
+Nouveautés de la 1.2.1 :
+• Annuler juste après une suppression
+• Photos animées : badge et lecture
+• Widget « Ce jour-là » pour l'écran d'accueil
+• Plusieurs GIF peuvent être créés à la suite
+• Correction : balayer juste après avoir enregistré une retouche ne ramène plus en arrière

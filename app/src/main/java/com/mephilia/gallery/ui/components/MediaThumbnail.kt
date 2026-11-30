@@ -16,12 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MotionPhotosOn
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mephilia.gallery.R
 import com.mephilia.gallery.data.MediaItem
+import com.mephilia.gallery.data.MotionPhotos
 import com.mephilia.gallery.data.Thumb
 import com.mephilia.gallery.ui.theme.Spacing
 
@@ -183,9 +187,16 @@ private fun SelectionMark(isSelected: Boolean, modifier: Modifier = Modifier, on
     }
 }
 
-/** The picture of [item] with its overlays: favorite heart, [badge], and play symbol with duration for videos. */
+/**
+ * The picture of [item] with its overlays: favorite heart, [badge], play symbol with duration for videos, and a
+ * mark on Motion Photos (found by reading the start of the file once, see [MotionPhotos]).
+ */
 @Composable
 private fun ThumbnailContent(item: MediaItem, badge: String?) {
+    val context = LocalContext.current
+    val motion by produceState(false, item.uri, item.dateModified) {
+        value = !item.isVideo && MotionPhotos.videoOf(context, item) != null
+    }
     Box(Modifier.fillMaxSize()) {
         AsyncImage(
             model = Thumb(item),
@@ -214,6 +225,16 @@ private fun ThumbnailContent(item: MediaItem, badge: String?) {
                     .padding(Spacing.xs)
                     .background(Color.Black.copy(alpha = OVERLAY_SCRIM_ALPHA), RoundedCornerShape(BADGE_CORNER))
                     .padding(horizontal = BADGE_HORIZONTAL_PADDING, vertical = BADGE_VERTICAL_PADDING),
+            )
+        }
+        if (motion) {
+            Icon(
+                Icons.Rounded.MotionPhotosOn, stringResource(R.string.motion_photo),
+                tint = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(FAVORITE_MARGIN)
+                    .size(OVERLAY_ICON_SIZE),
             )
         }
         if (item.isVideo) {

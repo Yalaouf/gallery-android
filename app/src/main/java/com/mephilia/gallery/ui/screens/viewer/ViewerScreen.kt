@@ -156,7 +156,14 @@ private fun ViewerContent(
                     onAutoHide = { showBars = false },
                 )
             } else {
-                PhotoPage(item = item, onTap = onPageTap)
+                PhotoPage(
+                    item = item,
+                    active = item.id == currentId,
+                    muted = muted,
+                    showControls = showBars,
+                    controlsBottomPadding = bottomBarHeight,
+                    onTap = onPageTap,
+                )
             }
         }
 

@@ -147,10 +147,11 @@ fun SelectionActionsBar(
     }
 }
 
-/** Moves [items] to the trash, after the user allows it if needed, then calls [onDone]. */
+/** Moves [items] to the trash, after the user allows it if needed, offers to undo it, then calls [onDone]. */
 private suspend fun trash(access: MediaAccess, items: List<MediaItem>, onDone: () -> Unit) {
     if (access.trash(items.map { it.uri })) {
         MediaEvents.removed(items.map { it.id })
+        TrashUndo.offer(items)
         onDone()
     }
 }

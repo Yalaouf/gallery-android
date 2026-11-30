@@ -401,4 +401,21 @@
     <string name="gif_saved_title">GIF enregistré</string>
     <string name="gif_timed_out">Android l\'a arrêtée après trop de temps en arrière-plan. Réessayez avec l\'application ouverte.</string>
     <string name="set_as_wallpaper">Fond d\'écran</string>
+    <plurals name="moved_to_trash" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Mis à la corbeille</item>
+        <item quantity="many">%d éléments mis à la corbeille</item>
+        <item quantity="other">%d éléments mis à la corbeille</item>
+    </plurals>
+    <string name="gif_queued">En attente du GIF précédent…</string>
+    <string name="gif_queued_title">En attente de création d\'un GIF</string>
+    <plurals name="gif_waiting">
+        <item quantity="one">%d GIF en attente</item>
+        <item quantity="many">%d GIF en attente</item>
+        <item quantity="other">%d GIF en attente</item>
+    </plurals>
+    <string name="action_play_motion">Lire l\'animation</string>
+    <string name="motion_photo">Photo animée</string>
+    <string name="widget_description">Une photo prise ce jour-là les années précédentes</string>
+    <string name="widget_empty">Aucune photo de ce jour-là les années précédentes</string>
+    <string name="widget_no_access">Ouvrez Galerie pour autoriser l\'accès à vos photos</string>
 </resources>

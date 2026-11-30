@@ -74,7 +74,8 @@ private val WARNING_GAP = 6.dp
  * the size, smoothness (frame rate) and looping, then follows the progress. The GIF is always saved as a new
  * image next to the video, and a message gives its name.
  *
- * The export runs on its own ([GifJobs]): "Continue in background" closes the dialog and lets [GifExportService]
+ * The export runs on its own ([GifJobs]), after the GIFs started before it, which the dialog says while it waits.
+ * "Continue in background" closes the dialog and lets [GifExportService]
  * follow it in a notification, without starting over. On Android 13 and later, the notification permission is
  * asked the first time. Closing the dialog any other way cancels the export.
  */
@@ -137,9 +138,9 @@ fun GifExportFlow(
 
     val state by running.state.collectAsStateWithLifecycle()
     when (val current = state) {
-        is GifJobState.Working -> ProgressDialog(
-            title = stringResource(R.string.gif_creating),
-            progress = current.progress,
+        GifJobState.Queued, is GifJobState.Working -> ProgressDialog(
+            title = stringResource(if (current is GifJobState.Working) R.string.gif_creating else R.string.gif_queued),
+            progress = (current as? GifJobState.Working)?.progress,
             onCancel = {
                 running.cancel()
                 onDismiss()

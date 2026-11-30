@@ -123,6 +123,19 @@
             </intent-filter>
         </activity>
 
+        <!-- The "On this day" home screen widget. Android sends it its updates. -->
+        <receiver
+            android:name=".ui.widget.OnThisDayWidget"
+            android:exported="false"
+            android:label="@string/on_this_day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/on_this_day_widget" />
+        </receiver>
+
         <!-- Keeps creating GIFs while the app is in the background (media processing on Android 15+, data sync on 14). -->
         <service
             android:name=".ui.editor.GifExportService"

@@ -373,4 +373,19 @@
     <string name="gif_saved_title">GIF saved</string>
     <string name="gif_timed_out">Android stopped it after too long in the background. Try again with the app open.</string>
     <string name="set_as_wallpaper">Wallpaper</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">Moved to the trash</item>
+        <item quantity="other">%d items moved to the trash</item>
+    </plurals>
+    <string name="gif_queued">Waiting for the previous GIF…</string>
+    <string name="gif_queued_title">Waiting to create a GIF</string>
+    <plurals name="gif_waiting">
+        <item quantity="one">%d GIF waiting</item>
+        <item quantity="other">%d GIFs waiting</item>
+    </plurals>
+    <string name="action_play_motion">Play motion</string>
+    <string name="motion_photo">Motion photo</string>
+    <string name="widget_description">A photo taken on this day in previous years</string>
+    <string name="widget_empty">No photos from this day in past years</string>
+    <string name="widget_no_access">Open Gallery to allow access to your photos</string>
 </resources>

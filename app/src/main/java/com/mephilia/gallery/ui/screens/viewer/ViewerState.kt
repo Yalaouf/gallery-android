@@ -16,6 +16,7 @@ import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.data.MediaEvents
 import com.mephilia.gallery.data.MediaItem
 import com.mephilia.gallery.ui.components.MediaAccess
+import com.mephilia.gallery.ui.components.TrashUndo
 import com.mephilia.gallery.ui.components.restoreFromLocked
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -119,9 +120,12 @@ internal fun SlideshowEffect(running: Boolean, pager: PagerState, onStart: () ->
     }
 }
 
-/** Moves [item] to the trash, after the user allows it if needed, and removes it from the lists. */
+/** Moves [item] to the trash, after the user allows it if needed, removes it from the lists and offers to undo it. */
 internal suspend fun trashItem(access: MediaAccess, item: MediaItem) {
-    if (access.trash(listOf(item.uri))) MediaEvents.removed(listOf(item.id))
+    if (access.trash(listOf(item.uri))) {
+        MediaEvents.removed(listOf(item.id))
+        TrashUndo.offer(listOf(item))
+    }
 }
 
 /** Takes [item] out of the locked folder, back into the gallery. */

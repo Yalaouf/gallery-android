@@ -5,6 +5,9 @@ import android.net.Uri
 import com.mephilia.gallery.data.MediaEvents
 import com.mephilia.gallery.data.MediaItem
 import com.mephilia.gallery.data.MediaWriter
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,12 +16,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** What a GIF export is doing. */
 sealed interface GifJobState {
+    /** Waiting for the GIFs started before it to be created: they're made one at a time. */
+    data object Queued : GifJobState
+
     /** Creating the GIF, [progress] from 0 to 1. */
     data class Working(val progress: Float) : GifJobState
 
@@ -40,7 +45,7 @@ sealed interface GifJobState {
  */
 class GifJob internal constructor(val id: Int, val videoName: String) {
     /** The job's state, starting at no progress. */
-    internal val mutableState = MutableStateFlow<GifJobState>(GifJobState.Working(0f))
+    internal val mutableState = MutableStateFlow<GifJobState>(GifJobState.Queued)
 
     /** What the job is doing. */
     val state: StateFlow<GifJobState> = mutableState
@@ -52,7 +57,7 @@ class GifJob internal constructor(val id: Int, val videoName: String) {
     /** The coroutine making the GIF. */
     internal var job: Job? = null
 
-    /** Stops the export; the state becomes [GifJobState.Cancelled]. */
+    /** Stops the export, or takes it out of the queue; the state becomes [GifJobState.Cancelled]. */
     fun cancel() {
         job?.cancel()
     }
@@ -61,10 +66,16 @@ class GifJob internal constructor(val id: Int, val videoName: String) {
 /**
  * The GIF exports in progress, kept for the whole life of the app rather than of a screen: the dialog follows one
  * while it's shown, and [GifExportService] takes over when the user continues in the background.
+ *
+ * GIFs are created one at a time, in the order they were started: creating several at once would only make each
+ * slower, and use a lot more memory. The others wait in the queue ([GifJobState.Queued]).
  */
 object GifJobs {
     /** Runs the exports, independently of any screen. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Lets one export run at a time; it's fair, so they run in the order they were started. */
+    private val queue = Mutex()
 
     /** Numbers the jobs. */
     private val nextId = AtomicInteger(1)
@@ -75,6 +86,9 @@ object GifJobs {
     /** The job with [id], if it's still known. */
     fun get(id: Int): GifJob? = jobs[id]
 
+    /** How many exports are waiting for their turn. */
+    fun waitingCount(): Int = jobs.values.count { it.state.value == GifJobState.Queued }
+
     /** Forgets the job with [id], once its result was shown. */
     fun forget(id: Int) {
         jobs.remove(id)
@@ -82,8 +96,8 @@ object GifJobs {
 
     /**
      * Starts exporting the part of [item] between [startMs] and [endMs] as a GIF, with the video's [edits], at most
-     * [maxSide] pixels on its longest side, [fps] frames per second, looping or not. The GIF is saved as a new image
-     * next to the video.
+     * [maxSide] pixels on its longest side, [fps] frames per second, looping or not, as soon as the exports started
+     * before it are done. The GIF is saved as a new image next to the video.
      */
     fun start(
         context: Context,
@@ -103,12 +117,16 @@ object GifJobs {
             val writer = MediaWriter(app)
             var temp: File? = null
             try {
-                temp = writer.tempFile(GIF_EXTENSION)
-                exportGif(app, item.uri, info, startMs, endMs, edits, maxSide, fps, loop, temp) {
-                    gif.mutableState.value = GifJobState.Working(it)
+                queue.withLock {
+                    gif.mutableState.value = GifJobState.Working(0f)
+                    temp = writer.tempFile(GIF_EXTENSION).also { file ->
+                        exportGif(app, item.uri, info, startMs, endMs, edits, maxSide, fps, loop, file) {
+                            gif.mutableState.value = GifJobState.Working(it)
+                        }
+                    }
                 }
                 val name = MediaWriter.copyName(item.name, GIF_EXTENSION)
-                val uri = writer.insertCopy(item, temp, name, GIF_MIME)
+                val uri = writer.insertCopy(item, checkNotNull(temp), name, GIF_MIME)
                 MediaEvents.changed()
                 gif.mutableState.value = GifJobState.Done(uri, name)
             } catch (e: CancellationException) {

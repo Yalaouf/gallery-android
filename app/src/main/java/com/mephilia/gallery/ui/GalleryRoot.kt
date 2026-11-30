@@ -13,6 +13,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +27,7 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -32,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mephilia.gallery.data.AppSettings
 import com.mephilia.gallery.data.LOCKED_ID
+import com.mephilia.gallery.ui.components.TrashUndoHost
 import com.mephilia.gallery.ui.editor.GifEditorScreen
 import com.mephilia.gallery.ui.editor.PhotoEditorScreen
 import com.mephilia.gallery.ui.editor.VideoEditorScreen
@@ -43,6 +48,7 @@ import com.mephilia.gallery.ui.screens.TrashScreen
 import com.mephilia.gallery.ui.screens.home.HomeScreen
 import com.mephilia.gallery.ui.screens.home.HomeTab
 import com.mephilia.gallery.ui.screens.viewer.ViewerScreen
+import com.mephilia.gallery.ui.theme.Dimens
 
 /** Damping of the zoom of a screen opening: slightly bouncy. */
 private const val OPEN_DAMPING = 0.85f
@@ -108,32 +114,40 @@ fun GalleryRoot(vm: GalleryViewModel = viewModel()) {
     }
     PredictiveBack(backState, enabled = nav.stack.size > 1, currentKey = nav.current.key, onBack = ::pop)
 
-    AnimatedContent(
-        targetState = nav.current,
-        transitionSpec = {
-            (fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
-                scaleIn(spring(dampingRatio = OPEN_DAMPING, stiffness = Spring.StiffnessMediumLow), initialScale = OPEN_INITIAL_SCALE)) togetherWith
-                fadeOut(tween(CLOSE_FADE_MS))
-        },
-        label = "navigation",
-        modifier = Modifier.background(MaterialTheme.colorScheme.background),
-    ) { route ->
-        val swiped = route.key == backState.swipedKey &&
-            (backState.active || transition.targetState == EnterExitState.PostExit)
-        Box(Modifier.predictiveBack(backState, swiped)) {
-            states.SaveableStateProvider(route.key) {
-                RouteContent(
-                    route = route,
-                    vm = vm,
-                    nav = nav,
-                    homeTab = HomeTab.fromIndex(homeTab),
-                    onHomeTabChange = { homeTab = it.ordinal },
-                    partialAccess = access == Access.Partial,
-                    onRequestAccess = { launcher.launch(mediaPermissions) },
-                    onBack = back,
-                )
+    Box(Modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = nav.current,
+            transitionSpec = {
+                (fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
+                    scaleIn(spring(dampingRatio = OPEN_DAMPING, stiffness = Spring.StiffnessMediumLow), initialScale = OPEN_INITIAL_SCALE)) togetherWith
+                    fadeOut(tween(CLOSE_FADE_MS))
+            },
+            label = "navigation",
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        ) { route ->
+            val swiped = route.key == backState.swipedKey &&
+                (backState.active || transition.targetState == EnterExitState.PostExit)
+            Box(Modifier.predictiveBack(backState, swiped)) {
+                states.SaveableStateProvider(route.key) {
+                    RouteContent(
+                        route = route,
+                        vm = vm,
+                        nav = nav,
+                        homeTab = HomeTab.fromIndex(homeTab),
+                        onHomeTabChange = { homeTab = it.ordinal },
+                        partialAccess = access == Access.Partial,
+                        onRequestAccess = { launcher.launch(mediaPermissions) },
+                        onBack = back,
+                    )
+                }
             }
         }
+        TrashUndoHost(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = Dimens.floatingBarClearance),
+        )
     }
 }
 

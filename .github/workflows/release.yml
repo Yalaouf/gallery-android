@@ -32,7 +32,7 @@ jobs:
     steps:
       # Third-party actions are pinned to a commit (not a movable tag): this job holds the signing key
       - name: Check out the tagged code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG }}
           # Don't leave the GitHub token (which can write to the repo) on disk during the build
@@ -40,7 +40,7 @@ jobs:
 
       # Older tags have no (or an incomplete) changelog: release notes always come from the default branch
       - name: Check out the current changelog
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
@@ -58,18 +58,31 @@ jobs:
           fi
           echo "Version $VERSION"
 
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
 
       # The default package list includes the obsolete "tools" package, which recent sdkmanager versions
       # can't find. The Android platform and build-tools are downloaded by Gradle as needed.
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
 
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      # "basic" keeps Gradle's cache on GitHub's own, open-source cache. The default ("enhanced") is a proprietary
+      # component whose terms of use would have to be accepted.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      # Robolectric downloads an Android image (about 200 MB) from Maven Central the first time the tests run.
+      # Keeping it means the tests don't depend on Maven Central being reachable on every run.
+      - name: Cache Robolectric's Android images
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
 
       - name: Decode the release keystore
         env:

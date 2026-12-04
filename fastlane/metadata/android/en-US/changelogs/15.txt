@@ -1,0 +1,2 @@
+New in 1.2.2:
+• The "Undo" message after deleting is shorter (4 seconds instead of 10)

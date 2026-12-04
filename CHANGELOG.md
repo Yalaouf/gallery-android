@@ -7,6 +7,12 @@ Versions were renumbered on 2026-11-02 to grow more slowly: 1.0 to 1.5 became 1.
 1.1.0 to 1.1.4. The APKs of those versions still show their old number in Settings; from 1.1.5 on, the number shown
 matches.
 
+## [1.2.2] — 2026-12-04
+
+### Changed
+- The "Undo" message after deleting stays a few seconds (4) instead of 10; Android keeps it longer when the
+  accessibility settings ask for more time.
+
 ## [1.2.1] — 2026-11-30
 
 ### Added
@@ -261,6 +267,7 @@ The 1.1.1 release was published with the version number of 1.1.0 inside the app,
 - English and French, following the system language.
 - No internet permission, no trackers.
 
+[1.2.2]: https://github.com/Yalaouf/gallery-android/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/Yalaouf/gallery-android/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Yalaouf/gallery-android/compare/v1.1.6...v1.2.0
 [1.1.6]: https://github.com/Yalaouf/gallery-android/compare/v1.1.5...v1.1.6

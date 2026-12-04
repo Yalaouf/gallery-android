@@ -1,0 +1,2 @@
+Nouveautés de la 1.2.2 :
+• Le message « Annuler » après une suppression est plus court (4 secondes au lieu de 10)
